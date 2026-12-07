@@ -1,7 +1,7 @@
 # Sistema digital en FPGA para la alerta temprana y notificación remota ante acumulación de gas en viviendas
 
 **Proyecto final de Electrónica Digital II (2026-2), Universidad Nacional de Colombia.**  
-Plataforma: Digilent Zybo Z7-10 (Zynq-7000 `xc7z010clg400-1`), Vivado 2025.2, Vitis y ESP32.
+
 
 Integrantes:
 
