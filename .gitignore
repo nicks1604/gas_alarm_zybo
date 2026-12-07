@@ -1,0 +1,52 @@
+# Los PDF de docs/ (informe y Block Design) SI se versionan.
+
+# --- Archivos temporales y generados de Xilinx / Vivado ---
+*.cache/
+*.runs/
+*.gen/
+*.hw/
+*.ipdefs/
+*.ip_user_files/
+*.sim/
+.Xil/
+vivado*.log
+vivado*.jou
+vivado*.str
+*.bit
+*.bin
+*.ltx
+*.dcp
+# Nota: *.xsa se deja habilitado por si se desea versionar la exportacion de hardware para Vitis
+
+# --- Archivos temporales de Vitis / Eclipse ---
+.metadata/
+.analytics/
+_ide/
+Debug/
+Release/
+*.elf
+*.o
+*.d
+
+# --- Simulacion Icarus Verilog ---
+*.vvp
+*.vcd
+*.pb
+*.wdb
+
+# --- Archivos temporales de compilacion LaTeX ---
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+
+# --- Sistema operativo y editores ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/

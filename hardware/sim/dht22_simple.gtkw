@@ -1,0 +1,37 @@
+[*]
+[*] dht22_simple.gtkw - vista de GTKWave para tb_dht22_simple.v
+[*] Uso: gtkwave dht22_simple.vcd dht22_simple.gtkw
+[*]
+[dumpfile] "dht22_simple.vcd"
+[timestart] 0
+[size] 1400 700
+[signals_width] 220
+[sst_expanded] 0
+[sst_vpaned_height] 200
+@200
+-Linea de datos (un solo cable)
+@28
+tb_dht22_simple.linea
+tb_dht22_simple.fpga_baja
+tb_dht22_simple.sensor_baja
+@200
+-Lector (dht22_reader)
+@820
+tb_dht22_simple.estado[63:0]
+@24
+tb_dht22_simple.bit_num[5:0]
+tb_dht22_simple.ancho_us[31:0]
+@28
+tb_dht22_simple.ultimo_bit
+@22
+tb_dht22_simple.bits_recib[39:0]
+@200
+-Resultado
+@24
+tb_dht22_simple.humedad[15:0]
+tb_dht22_simple.temperatura[15:0]
+@28
+tb_dht22_simple.dato_valido
+tb_dht22_simple.dato_nuevo
+[pattern_trace] 1
+[pattern_trace] 0

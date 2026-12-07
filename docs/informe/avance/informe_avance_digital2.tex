@@ -1,0 +1,1198 @@
+\documentclass[11pt,a4paper]{article}
+
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue
+}
+
+
+\emergencystretch=1.5em
+
+% Colores exclusivos para el resaltado de sintaxis de los codigos Verilog
+\definecolor{codebg}{RGB}{250, 250, 250}
+\definecolor{codeframe}{RGB}{200, 200, 200}
+\definecolor{kwblue}{RGB}{0, 51, 179}
+\definecolor{cmtgreen}{RGB}{34, 139, 34}
+\definecolor{strred}{RGB}{163, 21, 21}
+\definecolor{numpurple}{RGB}{128, 0, 128}
+
+\lstdefinelanguage{VerilogCustom}{
+    language=Verilog,
+    morekeywords={localparam, wire, reg, input, output, inout, module, endmodule, parameter, integer, always, posedge, negedge, begin, end, if, else, case, endcase, default, assign, function, endfunction, for, IOBUF},
+    sensitive=true,
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]"
+}
+
+\lstset{
+    language=VerilogCustom,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{kwblue}\bfseries,
+    commentstyle=\color{cmtgreen}\itshape,
+    stringstyle=\color{strred},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=6pt,
+    tabsize=4,
+    showspaces=false,
+    showstringspaces=false,
+    breaklines=true,
+    breakatwhitespace=true,
+    captionpos=b,
+    literate=
+      {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+      {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+      {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+
+% ============================================================================
+% DOCUMENTO
+% ============================================================================
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% PORTADA
+% ----------------------------------------------------------------------------
+\begin{titlepage}
+    \centering
+    \vspace*{3cm}
+    
+    {\Large \textbf{Proyecto Final -- Electrónica Digital II}\par}
+    
+    \vspace{2cm}
+    {\LARGE \textbf{Sistema digital en FPGA para la alerta temprana y notificación remota ante acumulación de gas en viviendas}\par}
+    
+    \vspace{2.5cm}
+    {\large \textbf{Integrantes:}\par}
+    \vspace{0.4cm}
+    {\large
+    Cristian Norbey Hernández Gualteros\\[0.2cm]
+    Milton Nicolas Rincón Caicedo\\[0.2cm]
+    Julian David Gomez Gonzalez\par}
+    
+    \vfill
+    {\large 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================================================
+% SECCION 1: IDENTIFICACION DEL PROBLEMA
+% ============================================================================
+\section{Identificación del Problema}
+
+\subsection{El Gas en Colombia}
+De acuerdo con cifras de Promigas reportadas por Portafolio (2022) \cite{portafolio2022}, el 87,6\,\% de los hogares colombianos cocina con gas combustible: un 67\,\% utiliza gas natural y un 20,6\,\% emplea Gas Licuado de Petróleo (GLP). Cada uno presenta características físicas particulares:
+
+\begin{itemize}
+    \item \textbf{Gas natural:} Llega a las viviendas por tubería y cuenta con más de 10 millones de hogares conectados en el país. Está compuesto principalmente por metano ($\text{CH}_4$) y, al ser más liviano que el aire, tiende a subir y acumularse en las partes altas de los recintos.
+    \item \textbf{GLP (gas licuado de petróleo):} Se comercializa en pipetas o cilindros y cerca del 20\,\% de los hogares cocina con él. Es una mezcla de propano y butano más pesada que el aire, por lo que ante una fuga se acumula cerca del piso.
+\end{itemize}
+
+\subsection{Problema Central y Contexto}
+Las fugas de gas suelen detectarse únicamente con el olfato. Si la vivienda está vacía o las personas duermen, el gas se acumula sin que nadie lo note. Al llegar al 5\,\% de concentración en el aire, que corresponde a su Límite Inferior de Explosividad (LIE), cualquier chispa puede causar una tragedia.
+
+En Bogotá, las fugas de gas se encuentran entre las emergencias más atendidas \cite{dnbc2026}. Los detectores comerciales convencionales solo hacen sonar una alarma dentro de la casa; si nadie los escucha o no hay quién cierre la llave de paso, la fuga continúa. A partir de esta problemática se identifican cuatro variables principales para el diseño del sistema:
+\begin{enumerate}
+    \item \textbf{Variable 1:} Concentración de gas (\% del LIE).
+    \item \textbf{Variable 2:} Duración de la fuga.
+    \item \textbf{Variable 3:} Tiempo de respuesta.
+    \item \textbf{Variable 4:} Disponibilidad del tercero.
+\end{enumerate}
+
+\subsection{¿Cuándo es peligroso el gas?}
+El nivel de riesgo según la concentración de gas en el aire se divide en los siguientes rangos (Tabla \ref{tab:zonas_gas}):
+
+\begin{table}[H]
+\centering
+\caption{Niveles de peligrosidad según la concentración de gas en el aire.}
+\label{tab:zonas_gas}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{3.6cm} p{3.8cm} p{6.8cm}}
+\toprule
+\textbf{Concentración en aire} & \textbf{Referencia del LIE} & \textbf{Estado / Peligrosidad} \\
+\midrule
+$0\,\% \text{ a } 1{,}25\,\%$ & $0\,\% \text{ a } 25\,\%$ del LIE & Zona segura (monitoreo preventivo). \\
+$1{,}25\,\%$ & $25\,\%$ del LIE & Umbral estándar de alarma. \\
+$5\,\% \text{ a } 15\,\%$ & $100\,\% \text{ a } 300\,\%$ del LIE & Zona explosiva. \\
+Más de $15\,\%$ & $> 300\,\%$ del LIE & Demasiado gas, poco oxígeno para encender (riesgo de asfixia). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En nuestra implementación sobre la FPGA se configuraron umbrales aún más preventivos: la alarma local se activa al alcanzar el \textbf{10\,\% del LIE} (\texttt{TH\_LOCAL = 10}) y el escalamiento remoto inmediato ocurre al llegar al \textbf{20\,\% del LIE} (\texttt{TH\_REMOTE = 20}).
+
+% ============================================================================
+% SECCION 2: ANALISIS PESTAL, ACTORES E IMPACTOS
+% ============================================================================
+\section{Análisis PESTAL, Actores e Impactos}
+
+\subsection{Factores PESTAL}
+
+\begin{itemize}
+    \item \textbf{Factor Político:}
+    \begin{itemize}
+        \item \textit{CONPES 3975 (Política Nacional para la Transformación Digital e IA)} \cite{conpes3975}: Alineación con iniciativas de \textit{Smart Cities}, donde el Estado incentiva la adopción de tecnologías IoT para resolver problemáticas sociales de alto impacto.
+        \item \textit{Ley 1523 de 2012 (Gestión del Riesgo) y Proyecto de Ley 155 de 2026} \cite{ley1523}: Suple el vacío de monitoreo en el hogar actuando como un Sistema de Alerta Temprana (SAT) intramuros, detectando el gas a tiempo y avisando a terceros para brindar el tiempo de reacción que exige la norma.
+    \end{itemize}
+
+    \item \textbf{Factor Económico y Social:}
+    \begin{itemize}
+        \item \textit{Hogares desprotegidos y limitación del mercado (Fasecolda, 2026)} \cite{fasecolda2026}: Solo el 9,3\,\% de los hogares tiene seguro contra siniestros; la mayoría asumiría el 100\,\% de los daños por una explosión. Además, las alarmas del mercado funcionan localmente, por lo que si la vivienda está vacía la inversión no evita el desastre.
+        \item \textit{Densificación y vida en comunidad (DANE, 2023)} \cite{dane2023}: La mayoría de la población urbana vive en propiedades residenciales (edificios). Una fuga de gas en un solo apartamento representa una amenaza directa para decenas de familias vecinas.
+    \end{itemize}
+
+    \item \textbf{Factor Tecnológico y Ambiental:}
+    \begin{itemize}
+        \item \textit{Dependencia de la red y retos del IoT} \cite{infiiot2026}: Aunque en prototipos de bajo costo predominan los microcontroladores y sensores comerciales con sensibilidad ambiental, las soluciones puramente IoT presentan vulnerabilidades por latencia, congestión y fallos de conectividad (\textit{Modo F-02} y \textit{Modo F-06}). Por ello, el procesamiento central de la alarma se realiza en hardware sobre la FPGA.
+        \item \textit{Emisiones fugitivas de metano ($\text{CH}_4$)} \cite{ipcc2021}: El gas natural está compuesto principalmente por metano, un Gas de Efecto Invernadero (GEI) cuyo potencial de calentamiento global es decenas de veces superior al del dióxido de carbono. Las micro-fugas prolongadas liberan GEI silenciosamente a la atmósfera.
+    \end{itemize}
+
+    \item \textbf{Factor Legal:}
+    \begin{itemize}
+        \item \textit{Resolución 90902 (MinMinas) y Resolución CREG 059 de 2012} \cite{creg059,minminas90902}: Exigen condiciones estrictas de ventilación en recintos y establecen la Revisión Periódica Obligatoria (RPO) cada 5 años (60 meses). Esto genera una ventana de vulnerabilidad de 59 meses donde micro-fugas por envejecimiento de válvulas o descuidos humanos pasan desapercibidas.
+        \item \textit{Ley 1575 de 2012 (Ley General de Bomberos) y NTC 3632 / NTC 5256 (ICONTEC)} \cite{ntc5256}: Trasladan la responsabilidad de la gestión del riesgo de incendios a los ciudadanos, exigiendo priorizar la prevención, y establecen los parámetros técnicos para la instalación de detectores en edificaciones.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Actores de la Solución}
+La Tabla \ref{tab:actores} resume los actores identificados en el planteamiento del proyecto:
+
+\begin{table}[H]
+\centering
+\caption{Actores involucrados en la solución.}
+\label{tab:actores}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{4.0cm} p{4.8cm} p{5.6cm}}
+\toprule
+\textbf{Actor} & \textbf{Interés principal} & \textbf{Capacidad de acción} \\
+\midrule
+\textbf{Residentes}\newline (adultos mayores, niños y personas distraídas) & Proteger su vida y bienestar. & Reconocer alertas, prevenir accidentes y evacuar. \\
+\midrule
+\textbf{Terceros}\newline (portería / administración) & Salvaguardar la copropiedad y a los vecinos. & Recibir notificaciones remotas y activar protocolos de emergencia. \\
+\midrule
+\textbf{Equipo de ingeniería}\newline (estudiantes) & Resolver el riesgo de fugas de gas mediante una solución tecnológica. & Diseñar, implementar y validar un sistema FPGA-IoT de detección y alerta temprana. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reconocimiento de Impactos}
+\begin{itemize}
+    \item \textbf{Social:} En edificios de propiedad horizontal, una fuga amenaza a decenas de familias vecinas y a quienes no pueden reaccionar a tiempo (niños, adultos mayores o casas vacías). Al avisar por Wi-Fi a portería o familiares si nadie oprime ``Atendido'', se convierte una alarma local en una red de respuesta comunitaria.
+    \item \textbf{Ambiental:} Durante los 59 meses sin revisión obligatoria, el desgaste de válvulas genera micro-fugas silenciosas; detectarlas desde el umbral temprano evita emisiones de efecto invernadero e incendios estructurales.
+    \item \textbf{Cultural:} En el día a día la seguridad suele reducirse a ``oler el gas''. El sistema fomenta una cultura de prevención con lectura en vivo y un protocolo claro ante alertas: cerrar el paso de gas, no generar chispas, ventilar y llamar al 123.
+    \item \textbf{Emprendimiento:} La alerta escalonada puede ofrecerse a constructoras y administraciones de propiedad horizontal como complemento a los detectores certificados, migrando a un hardware de menor costo y tramitando su certificación.
+\end{itemize}
+
+% ============================================================================
+% SECCION 3: ANTECEDENTES Y SOLUCIONES ALTERNATIVAS
+% ============================================================================
+\section{Antecedentes y Soluciones Alternativas}
+
+\subsection{Antecedentes Consultados}
+\begin{enumerate}
+    \item \textbf{Smart IoT-Based Monitoring System for CNG Cylinder Safety (Adedokun et al., 2025) \cite{adedokun2025}:}
+    Utiliza sensores de gas de la serie MQ y sensores de temperatura/humedad (DHT11/DHT22) junto con un módulo Wi-Fi para comunicar alertas inalámbricas. Propone un modelo de monitoreo continuo para identificar riesgos por acumulación de gas y referencia la viabilidad de emplear transductores de bajo costo y alta accesibilidad comercial para detección temprana.
+    
+    \item \textbf{Dispositivo Comercial de Referencia (Kidde KN-COEG-3) \cite{kidde}:}
+    Utiliza sensores electroquímicos especializados de alta precisión que elevan el costo del equipo. Como aporte al proyecto, integra una pantalla digital de 7 segmentos que muestra los niveles de concentración ante presencia de gas; sin embargo, funciona como un sistema aislado que depende exclusivamente de que los ocupantes escuchen la alarma local, careciendo de conectividad remota.
+    
+    \item \textbf{IoT-Based Industrial Plant Safety Gas Leakage System (Gadade et al.) \cite{gadade}:}
+    Emplea un arreglo multisensor con la familia MQ (incluyendo el sensor MQ-6 para GLP) para detectar múltiples gases simultáneamente, combinando visualización local y plataformas en la nube.
+\end{enumerate}
+
+\subsection{Comparación con Soluciones Alternativas}
+El valor diferencial de nuestra propuesta consiste en asegurar que el aviso llegue a alguien que pueda actuar, aunque nadie esté en casa (Tabla \ref{tab:comparativa}):
+
+\begin{table}[H]
+\centering
+\caption{Comparativa entre soluciones existentes y nuestra solución.}
+\label{tab:comparativa}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{p{3.2cm} p{2.6cm} p{2.3cm} p{2.8cm} p{3.1cm}}
+\toprule
+\textbf{Criterio} & \textbf{Detector comercial (Kidde KN-COEG-3)} & \textbf{Ventilación automática} & \textbf{Antecedente IoT (Adedokun, 2025)} & \textbf{Nuestra solución} \\
+\midrule
+Detecta la fuga y muestra nivel & Sí (Display) & Sí & Sí (MQ + App) & Sí (MQ-6 + Display 7 seg) \\
+Alarma dentro de la vivienda & Sí & No necesariamente & Sí (Buzzer) & Sí (Buzzer + LEDs) \\
+Notificación remota por Wi-Fi & No & No & Sí (Al usuario) & Sí (Vía ESP32) \\
+Escalamiento delegado a un tercero & No & No & No (Alerta directa sin filtro local) & Sí (Avisa a portería/vecino si nadie atiende) \\
+Corrige la acumulación de gas & Sí & Sí, parcialmente & Parcial (Ventilador en cilindro) & No \\
+Producto certificado & Sí & Depende del equipo & No (Prototipo académico) & En etapa de prototipo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECCION 4: OBJETIVOS Y SOLUCION PROPUESTA
+% ============================================================================
+\section{Objetivos y Solución Propuesta}
+
+\subsection{Objetivos}
+\begin{itemize}
+    \item \textbf{Objetivo General:} Diseñar e implementar en la FPGA Zybo Z7 un sistema digital para alerta temprana de gas, con notificación remota delegada si la alarma local no es atendida.
+    \item \textbf{Objetivos Específicos:}
+    \begin{enumerate}
+        \item Implementar una alarma escalonada con niveles y tiempos de respuesta definidos, que alerte localmente a los ocupantes y escale el aviso cuando la concentración de gas aumente o la alarma no sea atendida.
+        \item Desarrollar la notificación remota por Wi-Fi, mediante el módulo ESP32, hacia un tercero.
+        \item Incorporar un restablecimiento mediante código en un teclado matricial, que solo opere cuando la concentración de gas haya disminuido.
+    \end{enumerate}
+    \item \textbf{Restricción de diseño:} El aviso remoto depende de la estabilidad de la red Wi-Fi del usuario y de un suministro eléctrico continuo (requeriría batería de respaldo en un modelo comercial).
+\end{itemize}
+
+\subsection{Funcionamiento General del Sistema}
+El flujo de operación del sistema se divide en cuatro pasos:
+\begin{enumerate}
+    \item \textbf{Detecta (MQ-6 $\cdot$ DHT22 $\cdot$ Display):} El sensor MQ-6 mide el gas y el DHT22 permite corregir la lectura según la temperatura y la humedad. El display de 7 segmentos (TM1637) muestra la lectura en vivo.
+    \item \textbf{Alerta en casa (Buzzer $\cdot$ LED ámbar $\cdot$ Botón Atendido):} Si el gas supera el umbral local ($10\,\%$ del LIE) de forma sostenida durante $5\text{ s}$, suena el buzzer, se enciende el LED ámbar y arranca una cuenta de $60\text{ s}$.
+    \item \textbf{Avisa a un tercero (ESP32 $\cdot$ LED rojo):} Si nadie oprime ``Atendido'' en $60\text{ s}$, o si el gas llega al $20\,\%$ del LIE, se solicita al procesador enviar la alerta por UART hacia el ESP32 para notificar por Wi-Fi a un vecino, un familiar o la portería, encendiendo el LED rojo.
+    \item \textbf{Restablece (Teclado matricial $\cdot$ LED verde):} Cuando el gas baja del umbral seguro, el sistema entra en espera y solo el código correcto (\texttt{1234\#}) digitado en el teclado devuelve el sistema al estado normal (LED verde).
+\end{enumerate}
+
+% ============================================================================
+% SECCION 5: AVANCES DEL DESARROLLO TECNICO
+% ============================================================================
+\section{Avances del Desarrollo Técnico}
+
+\subsection{Arquitectura en Vivado (SoC Zynq-7000: PS + PL)}
+El proyecto de hardware se desarrolló en \textbf{Vivado 2025.2} para la placa \textbf{Digilent Zybo Z7-10} (\texttt{xc7z010clg400-1}). Se construyó el diseño de bloques \texttt{gas\_alarm\_blocks.bd}, el cual integra el procesador ARM (\texttt{processing\_system7\_0}) con la lógica programable (PL) a través de una interconexión AXI (\texttt{axi\_smc}):
+
+\begin{itemize}
+    \item \textbf{Procesador Zynq (\texttt{processing\_system7\_0}):} Suministra el reloj de $100\text{ MHz}$ (\texttt{FCLK\_CLK0}) a todos los módulos de la FPGA y ejecuta en software la lectura del ADC, la compensación de la medición del MQ-6 con los datos del DHT22 y el envío de mensajes al ESP32.
+    \item \textbf{XADC Wizard (\texttt{xadc\_wiz\_0}, dirección \texttt{0x43C0\_0000}):} Configurado para adquirir el canal analógico diferencial \texttt{Vaux14} (pines \texttt{JA1} y \texttt{JA7}), donde se conecta la salida analógica del sensor MQ-6 tras pasar por un divisor resistivo que limita la tensión máxima a $1{,}0\text{ V}$.
+    \item \textbf{AXI GPIO 0 (\texttt{axi\_gpio\_0}, dirección \texttt{0x4120\_0000}):} Configurado con dos canales de entrada de 32 bits (\texttt{to\_ps\_0} y \texttt{to\_ps\_1}) para que el procesador lea los datos del DHT22, el estado de la alarma y las pulsaciones del teclado desde la lógica programable.
+    \item \textbf{AXI GPIO 1 (\texttt{axi\_gpio\_1}, dirección \texttt{0x4121\_0000}):} Canal de salida de 32 bits (\texttt{from\_ps}) mediante el cual el procesador entrega a la FPGA el porcentaje del LIE calculado (\texttt{pct\_lie}), el número que debe mostrar el display (\texttt{disp\_value}) y la bandera de confirmación de envío remoto (\texttt{remote\_sent}).
+    \item \textbf{AXI UART Lite (\texttt{axi\_uartlite\_0}, dirección \texttt{0x42C0\_0000}):} Interfaz serial conectada al Pmod JE (\texttt{JE1} TX y \texttt{JE2} RX) para comunicarse con el módulo Wi-Fi ESP32.
+    \item \textbf{Módulo RTL propio (\texttt{gas\_alarm\_pl\_0}):} Contiene toda la lógica digital desarrollada en Verilog para el control de tiempo real de los periféricos.
+\end{itemize}
+
+% Espacio reservado para pegar la captura del Block Design de Vivado
+\begin{figure}[H]
+    \centering
+    % Para incluir la captura del Block Design en Overleaf, descomentar la siguiente linea:
+    % \includegraphics[width=0.95\textwidth]{block_design.png}
+    \fbox{\parbox[c][4cm][c]{0.85\textwidth}{\centering \textit{[Espacio para insertar imagen del Block Design \texttt{gas\_alarm\_blocks.bd} en Vivado]}}}
+    \caption{Diagrama de bloques del sistema implementado en Vivado (\texttt{gas\_alarm\_blocks.bd}).}
+    \label{fig:block_design}
+\end{figure}
+
+\subsection{Mapa de Registros entre la FPGA (PL) y el Procesador (PS)}
+La comunicación entre el módulo \texttt{gas\_alarm\_pl} y el procesador ARM utiliza los tres buses de 32 bits descritos en la Tabla \ref{tab:mapa_registros}. Debido a que los pulsos de eventos en hardware duran un solo ciclo de reloj ($10\text{ ns}$), se implementaron señales tipo \textit{toggle} (\texttt{dht\_toggle}, \texttt{key\_toggle}, \texttt{err\_toggle}) que cambian de estado ($0 \leftrightarrow 1$) cada vez que ocurre un evento, permitiendo que el procesador los detecte sin pérdida de información al comparar con su lectura anterior.
+
+\begin{table}[H]
+\centering
+\caption{Mapa de registros entre la lógica programable (PL) y el procesador (PS).}
+\label{tab:mapa_registros}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{p{3.0cm} p{1.3cm} p{2.1cm} p{7.4cm}}
+\toprule
+\textbf{Bus} & \textbf{Bits} & \textbf{Señal} & \textbf{Descripción} \\
+\midrule
+\multirow{2}{=}{\texttt{to\_ps\_0}\newline (PL $\rightarrow$ PS)} & \texttt{[31:16]} & \texttt{humidity} & Humedad relativa leída del DHT22 ($\text{HR} \times 10$). \\
+ & \texttt{[15:0]} & \texttt{temperature} & Temperatura leída del DHT22 ($T \times 10$, bit 15 = signo). \\
+\midrule
+\multirow{7}{=}{\texttt{to\_ps\_1}\newline (PL $\rightarrow$ PS)} & \texttt{[2:0]} & \texttt{state} & Estado actual: \texttt{0}=NORMAL, \texttt{1}=PRE, \texttt{2}=LOCAL, \texttt{3}=ATENDIDO, \texttt{4}=ESCALADO, \texttt{5}=ESPERA. \\
+ & \texttt{[3]} & \texttt{remote\_req} & \texttt{1} indica que el PS debe enviar la alerta remota al ESP32. \\
+ & \texttt{[4]} & \texttt{dht\_ok} & \texttt{1} si la última lectura del DHT22 tuvo checksum válido. \\
+ & \texttt{[5]} & \texttt{dht\_toggle} & Cambia de valor cada vez que llega una lectura nueva del DHT22. \\
+ & \texttt{[11:8]} & \texttt{last\_key} & Última tecla presionada (\texttt{0-9}, \texttt{A-D}, \texttt{E}=\texttt{'*'}, \texttt{F}=\texttt{'\#'}). \\
+ & \texttt{[12]} & \texttt{key\_toggle} & Cambia de valor con cada tecla presionada. \\
+ & \texttt{[13]} & \texttt{err\_toggle} & Cambia de valor cada vez que se introduce un código incorrecto. \\
+\midrule
+\multirow{3}{=}{\texttt{from\_ps}\newline (PS $\rightarrow$ PL)} & \texttt{[7:0]} & \texttt{pct\_lie} & Porcentaje del LIE ya compensado ($0\text{--}255$). \\
+ & \texttt{[8]} & \texttt{remote\_sent} & El PS lo pone en \texttt{1} al enviar el aviso al ESP32 y luego en \texttt{0}. \\
+ & \texttt{[29:16]} & \texttt{disp\_value} & Número entero ($0\text{--}9999$) que muestra el display TM1637. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Divisores de Frecuencia y Temporización en Hardware}
+Todos los módulos de la lógica programable operan de forma síncrona con el reloj principal $\text{FCLK\_CLK0} = 100\text{ MHz}$ ($T_{\text{clk}} = 10\text{ ns}$) proveniente del bloque Zynq PS7. Para generar las bases de tiempo de cada protocolo y de la alarma sin utilizar relojes derivados asíncronos, se diseñaron habilitadores de pulso (\textit{clock enables}) mediante contadores módulo-$N$, resumidos en la Tabla \ref{tab:temporizacion}.
+
+\begin{table}[H]
+\centering
+\caption{Síntesis de divisores de frecuencia y temporizadores implementados a partir de $f_{\text{clk}} = 100\text{ MHz}$.}
+\label{tab:temporizacion}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{p{2.7cm} p{2.8cm} p{2.4cm} p{5.9cm}}
+\toprule
+\textbf{Módulo Verilog} & \textbf{Parámetro / Contador} & \textbf{Ciclos ($100\text{ MHz}$)} & \textbf{Tiempo / Frecuencia Generada} \\
+\midrule
+\texttt{alarm\_fsm.v} & \texttt{MS\_TICKS} & $100\,000$ & Pulso base \texttt{ms\_tick} de $1\text{ ms}$ ($1\text{ kHz}$). \\
+\texttt{alarm\_fsm.v} & \texttt{blink\_cnt} & $250 \times \text{ms\_tick}$ & Inversión cada $250\text{ ms}$ (parpadeo de LED a $2\text{ Hz}$). \\
+\texttt{alarm\_fsm.v} & \texttt{T\_PRE\_MS} / \texttt{T\_ACK\_MS} & $5\,000$ / $60\,000\text{ ms}$ & $5\text{ s}$ de pre-alarma y $60\text{ s}$ para atender. \\
+\texttt{dht22\_reader.v} & \texttt{US\_TICKS} & $100$ & Pulso base \texttt{us\_tick} de $1\text{ }\mu\text{s}$ ($1\text{ MHz}$). \\
+\texttt{dht22\_reader.v} & \texttt{PERIOD\_MS} & $2\,000\,000\text{ }\mu\text{s}$ & Muestreo del DHT22 cada $2\text{ s}$ ($0{,}5\text{ Hz}$). \\
+\texttt{keypad\_scanner.v} & \texttt{ROW\_TICKS} & $100\,000$ & $1\text{ ms}$ por fila ($4\text{ ms}$ por barrido completo). \\
+\texttt{keypad\_scanner.v} & \texttt{STABLE\_SCAN = 4} & $4\text{ barridos}$ & $\approx 16\text{ ms}$ de antirrebote matricial. \\
+\texttt{button\_pulse.v} & \texttt{N (DEBOUNCE\_MS)} & $2\,000\,000$ & $20\text{ ms}$ de antirrebote para el botón \texttt{BTN0}. \\
+\texttt{tm1637\_display.v} & \texttt{STEP\_TICKS} & $500$ & Medio periodo de $5\text{ }\mu\text{s}$ (\texttt{tm\_clk} a $100\text{ kHz}$). \\
+\texttt{tm1637\_display.v} & \texttt{REFRESH\_TICKS} & $5\,000\,000$ & Refresco del display cada $50\text{ ms}$ ($20\text{ Hz}$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Acondicionamiento Eléctrico y Conversión del XADC}
+Para acoplar eléctricamente los sensores y actuadores externos a los niveles lógicos de la tarjeta Zybo Z7-10 se implementaron tres etapas de acondicionamiento:
+
+\begin{enumerate}
+    \item \textbf{Divisor resistivo para el sensor MQ-6 y lectura en el XADC:}
+    El sensor MQ-6 opera alimentado a $V_{CC} = 5{,}0\text{ V}$, mientras que la entrada analógica diferencial \texttt{Vaux14} del XADC del Zynq-7000 admite un rango máximo de $0\text{ V a }1{,}0\text{ V}$ con una resolución de 12 bits ($4096$ niveles). Se dispuso un divisor resistivo a la salida analógica \texttt{AO} del módulo MQ-6 para escalar la tensión máxima al rango seguro de $1{,}0\text{ V}$. A partir del código digital $\text{ADC}_{\text{raw}} \in [0, 4095]$ leído por el procesador ARM, la tensión medida $V_{\text{adc}}$, la resistencia del sensor $R_s$ y el factor de compensación termo-higrométrica $k(T, HR)$ calculado con las lecturas del DHT22 determinan la razón corregida:
+    \begin{equation}
+        V_{\text{adc}} = \frac{\text{ADC}_{\text{raw}}}{4095} \times 1{,}0\text{ V}, \qquad
+        \left(\frac{R_s}{R_0}\right)_{\text{comp}} = \frac{R_s(V_{\text{adc}})}{R_0 \cdot k(T, HR)}
+    \end{equation}
+    De la curva potencial característica del MQ-6 para GLP ($\text{ppm} = A \cdot [(R_s/R_0)_{\text{comp}}]^B$) se obtiene la concentración en partes por millón y su equivalencia en porcentaje del LIE ($\text{pct\_lie} = \text{ppm} / 500$, dado que $100\,\%\text{ LIE} = 50\,000\text{ ppm}$).
+
+    \item \textbf{Manejo de buses de colector abierto mediante primitivas \texttt{IOBUF}:}
+    Tanto la línea de datos del sensor DHT22 (\texttt{dht\_data}) como la línea de datos del display TM1637 (\texttt{tm\_dio}) emplean protocolos bidireccionales de colector abierto con resistencia \textit{pull-up}. Dado que Vivado sintetiza los módulos referenciados en el Block Design en modo \textit{Out-of-Context (OOC)}, se instanciaron explícitamente primitivas \texttt{IOBUF} de Xilinx en \texttt{gas\_alarm\_pl.v}, forzando la entrada del buffer en \texttt{I = 1'b0} y conmutando la señal de alta impedancia \texttt{T} según se requiera bajar o liberar la línea.
+
+    \item \textbf{Etapa de conmutación para el buzzer:}
+    Para evitar sobrecargar el pin \texttt{JD2} (\texttt{T15}) del banco LVCMOS33 de la FPGA, la señal \texttt{buzzer} excita la base de un transistor NPN en configuración de emisor común, el cual conmuta la corriente del zumbador activo conectado a la línea de alimentación.
+\end{enumerate}
+
+% ============================================================================
+% SUBSECCION 5.5: DESCRIPCION Y CODIGOS VERILOG
+% ============================================================================
+\subsection{Módulos Desarrollados en Verilog}
+
+El diseño de la lógica programable se estructuró de forma modular en siete archivos Verilog y un archivo de restricciones físicas (\texttt{.xdc}):
+
+\subsubsection{Máquina de Estados de la Alarma (\texttt{alarm\_fsm.v})}
+Controla los seis estados de la alarma escalonada a partir del nivel de gas \texttt{pct\_lie}, generando un pulso de reloj cada $1\text{ ms}$ (\texttt{ms\_tick}) para llevar el conteo de los tiempos de pre-alarma (\texttt{T\_PRE\_MS = 5000 ms}) y de atención local (\texttt{T\_ACK\_MS = 60000 ms}), además de un generador de parpadeo a $2\text{ Hz}$ ($250\text{ ms}$) para el LED ámbar en los estados \texttt{PRE} y \texttt{ESPERA}. Incluye una histéresis del $2\,\%$ (\texttt{HYST = 2}) al bajar el nivel de gas para evitar oscilaciones en el umbral.
+
+% Espacio reservado para pegar la imagen del diagrama de estados
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.8\textwidth]{diagrama_fsm.png}
+    \fbox{\parbox[c][3.5cm][c]{0.85\textwidth}{\centering \textit{[Espacio para insertar imagen del diagrama de estados de la alarma]}}}
+    \caption{Diagrama de estados de la alarma escalonada.}
+    \label{fig:diagrama_fsm}
+\end{figure}
+
+\begin{lstlisting}[caption={Código de la máquina de estados (\texttt{alarm\_fsm.v}).}, label={lst:alarm_fsm}]
+// alarm_fsm.v
+// Maquina de estados de la alarma escalonada.
+module alarm_fsm #(
+    parameter integer CLK_HZ    = 100_000_000,
+    parameter integer TH_LOCAL  = 10,      // % del LIE: alarma local
+    parameter integer TH_REMOTE = 20,      // % del LIE: escalar de inmediato
+    parameter integer HYST      = 2,       // % del LIE de histeresis al bajar
+    parameter integer T_PRE_MS  = 5_000,   // gas alto sostenido antes de sonar
+    parameter integer T_ACK_MS  = 60_000   // tiempo para oprimir "Atendido"
+)(
+    input  wire       clk,
+    input  wire       rst_n,
+    input  wire [7:0] pct_lie,     // % del LIE (lo calcula el PS)
+    input  wire       attended,    // pulso: boton o tecla 'A'
+    input  wire       code_ok,     // pulso: codigo correcto
+    input  wire       remote_sent, // nivel, desde el PS
+    output reg  [2:0] state,
+    output reg        buzzer,
+    output reg        led_green,
+    output reg        led_amber,
+    output reg        led_red,
+    output reg        remote_req
+);
+    localparam integer MS_TICKS = CLK_HZ / 1000;   // ciclos por milisegundo
+
+    localparam [2:0] NORMAL   = 3'd0,
+                     PRE      = 3'd1,
+                     LOCAL    = 3'd2,
+                     ATENDIDO = 3'd3,
+                     ESCALADO = 3'd4,
+                     ESPERA   = 3'd5;
+
+    reg  [31:0] ms_div;
+    wire        ms_tick;
+    reg  [8:0]  blink_cnt;
+    reg         blink;
+    wire        gas_hi, gas_lo, gas_remote;
+    reg  [31:0] t_ms;
+    reg         acked;
+    reg         silenced;
+
+    assign ms_tick = (ms_div == MS_TICKS - 1);
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n)       ms_div <= 0;
+        else if (ms_tick) ms_div <= 0;
+        else              ms_div <= ms_div + 1;
+    end
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            blink_cnt <= 0;
+            blink     <= 0;
+        end else if (ms_tick) begin
+            if (blink_cnt == 9'd249) begin
+                blink_cnt <= 0;
+                blink     <= ~blink;
+            end else begin
+                blink_cnt <= blink_cnt + 1'b1;
+            end
+        end
+    end
+
+    assign gas_hi     = (pct_lie >= TH_LOCAL);
+    assign gas_lo     = (pct_lie <  TH_LOCAL - HYST);
+    assign gas_remote = (pct_lie >= TH_REMOTE);
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            state    <= NORMAL;
+            t_ms     <= 0;
+            acked    <= 0;
+            silenced <= 0;
+        end else begin
+            if (ms_tick) t_ms <= t_ms + 1;
+
+            case (state)
+                NORMAL:
+                    if (gas_hi) begin state <= PRE; t_ms <= 0; end
+
+                PRE:
+                    if (!gas_hi)               begin state <= NORMAL; t_ms <= 0; end
+                    else if (t_ms >= T_PRE_MS) begin state <= LOCAL;  t_ms <= 0; end
+
+                LOCAL:
+                    if (gas_remote || t_ms >= T_ACK_MS) begin
+                        state <= ESCALADO; t_ms <= 0; acked <= 0; silenced <= 0;
+                    end
+                    else if (attended) begin state <= ATENDIDO; t_ms <= 0; end
+                    else if (gas_lo)   begin state <= ESPERA;   t_ms <= 0; end
+
+                ATENDIDO:
+                    if (gas_remote) begin
+                        state <= ESCALADO; t_ms <= 0; acked <= 0; silenced <= 0;
+                    end
+                    else if (gas_lo) begin state <= ESPERA; t_ms <= 0; end
+
+                ESCALADO: begin
+                    if (remote_sent) acked    <= 1'b1;
+                    if (attended)    silenced <= 1'b1;
+                    if (gas_lo) begin state <= ESPERA; t_ms <= 0; end
+                end
+
+                ESPERA:
+                    if (code_ok)     begin state <= NORMAL; t_ms <= 0; end
+                    else if (gas_hi) begin state <= PRE;    t_ms <= 0; end
+
+                default: state <= NORMAL;
+            endcase
+        end
+    end
+
+    always @(*) begin
+        buzzer     = 1'b0;
+        led_green  = 1'b0;
+        led_amber  = 1'b0;
+        led_red    = 1'b0;
+        remote_req = 1'b0;
+        case (state)
+            NORMAL:   led_green = 1'b1;
+            PRE:      led_amber = blink;
+            LOCAL:    begin led_amber = 1'b1; buzzer = 1'b1; end
+            ATENDIDO: led_amber = 1'b1;
+            ESCALADO: begin led_red = 1'b1; buzzer = ~silenced; remote_req = ~acked; end
+            ESPERA:   led_amber = blink;
+            default:  ;
+        endcase
+    end
+endmodule
+\end{lstlisting}
+
+\subsubsection{Lector del Sensor DHT22 (\texttt{dht22\_reader.v})}
+Implementa en hardware el protocolo de comunicación de un solo hilo del sensor DHT22/AM2302. Cada $2\text{ s}$ (\texttt{PERIOD\_MS = 2000}) baja la línea de datos durante $2\text{ ms}$, la suelta y mide en microsegundos los 40 bits enviados por el sensor (si el pulso en alto dura más de $48\text{ }\mu\text{s}$ se interpreta como un \texttt{1}, de lo contrario como un \texttt{0}). Al finalizar, verifica que la suma de los 4 primeros bytes coincida con el byte de \textit{checksum}.
+
+\begin{lstlisting}[caption={Código del lector del sensor DHT22 (\texttt{dht22\_reader.v}).}, label={lst:dht22}]
+// dht22_reader.v
+module dht22_reader #(
+    parameter integer CLK_HZ     = 100_000_000,
+    parameter integer PERIOD_MS  = 2000,   // el DHT22 admite 1 lectura cada 2 s
+    parameter integer START_US   = 2000,   // pulso de inicio (>= 1 ms)
+    parameter integer TIMEOUT_US = 200,    // si una fase dura mas, se aborta
+    parameter integer BIT1_US    = 48      // alto > 48 us -> bit en 1
+)(
+    input  wire        clk,
+    input  wire        rst_n,
+    input  wire        data_i,      // linea leida
+    output wire        data_oe,     // 1 = bajar la linea
+    output reg  [15:0] humidity,
+    output reg  [15:0] temperature,
+    output reg         data_ok,     // 1 si la ultima lectura fue valida
+    output reg         new_data,    // pulso al terminar una lectura valida
+    output reg         err,         // pulso cuando una lectura falla
+    output reg  [2:0]  err_state    // estado en el que fallo
+);
+    localparam integer US_TICKS = CLK_HZ / 1_000_000;
+
+    localparam [2:0] S_WAIT  = 3'd0, S_START = 3'd1, S_REL   = 3'd2,
+                     S_RLOW  = 3'd3, S_RHIGH = 3'd4, S_BLOW  = 3'd5,
+                     S_BHIGH = 3'd6, S_CHECK = 3'd7;
+
+    reg  [15:0] us_div;
+    wire        us_tick = (us_div == US_TICKS - 1);
+    reg         d_s1, d_s2, d_prev;
+    wire        rise = ( d_s2 & ~d_prev);
+    wire        fall = (~d_s2 &  d_prev);
+
+    reg  [2:0]  state;
+    reg  [31:0] t_us;
+    reg  [5:0]  bit_cnt;
+    reg  [39:0] shreg;
+    wire        timeout = (t_us >= TIMEOUT_US);
+    wire [7:0]  sum     = shreg[39:32] + shreg[31:24] + shreg[23:16] + shreg[15:8];
+
+    assign data_oe = (state == S_START);
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n)       us_div <= 0;
+        else if (us_tick) us_div <= 0;
+        else              us_div <= us_div + 1'b1;
+    end
+
+    always @(posedge clk) begin
+        d_s1   <= data_i;
+        d_s2   <= d_s1;
+        d_prev <= d_s2;
+    end
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            state <= S_WAIT; t_us <= 0; bit_cnt <= 0; shreg <= 0;
+            humidity <= 0; temperature <= 0; data_ok <= 0;
+            new_data <= 0; err <= 0; err_state <= 0;
+        end else begin
+            new_data <= 1'b0;
+            err      <= 1'b0;
+            if (us_tick) t_us <= t_us + 1;
+
+            case (state)
+                S_WAIT:
+                    if (t_us >= PERIOD_MS * 1000) begin state <= S_START; t_us <= 0; end
+                S_START:
+                    if (t_us >= START_US) begin state <= S_REL; t_us <= 0; end
+                S_REL:
+                    if (fall) begin state <= S_RLOW; t_us <= 0; end
+                    else if (timeout) begin
+                        state <= S_WAIT; t_us <= 0; data_ok <= 0;
+                        err <= 1'b1; err_state <= state;
+                    end
+                S_RLOW:
+                    if (rise) begin state <= S_RHIGH; t_us <= 0; end
+                    else if (timeout) begin
+                        state <= S_WAIT; t_us <= 0; data_ok <= 0;
+                        err <= 1'b1; err_state <= state;
+                    end
+                S_RHIGH:
+                    if (fall) begin state <= S_BLOW; t_us <= 0; bit_cnt <= 0; end
+                    else if (timeout) begin
+                        state <= S_WAIT; t_us <= 0; data_ok <= 0;
+                        err <= 1'b1; err_state <= state;
+                    end
+                S_BLOW:
+                    if (rise) begin state <= S_BHIGH; t_us <= 0; end
+                    else if (timeout) begin
+                        state <= S_WAIT; t_us <= 0; data_ok <= 0;
+                        err <= 1'b1; err_state <= state;
+                    end
+                S_BHIGH:
+                    if (fall) begin
+                        shreg <= {shreg[38:0], (t_us > BIT1_US)};
+                        t_us  <= 0;
+                        if (bit_cnt == 6'd39) state <= S_CHECK;
+                        else begin state <= S_BLOW; bit_cnt <= bit_cnt + 1'b1; end
+                    end else if (timeout) begin
+                        state <= S_WAIT; t_us <= 0; data_ok <= 0;
+                        err <= 1'b1; err_state <= state;
+                    end
+                S_CHECK: begin
+                    if (sum == shreg[7:0]) begin
+                        humidity    <= shreg[39:24];
+                        temperature <= shreg[23:8];
+                        data_ok     <= 1'b1;
+                        new_data    <= 1'b1;
+                    end else begin
+                        data_ok     <= 1'b0;
+                        err         <= 1'b1;
+                        err_state   <= S_CHECK;
+                    end
+                    state <= S_WAIT; t_us <= 0;
+                end
+            endcase
+        end
+    end
+endmodule
+\end{lstlisting}
+
+\subsubsection{Teclado Matricial, Verificador de Código y Pulsador}
+\begin{itemize}
+    \item \texttt{keypad\_scanner.v}: Realiza el barrido de las 4 filas activándolas en bajo durante $1\text{ ms}$ cada una y lee las columnas con resistencias \textit{pull-up}. Aplica un filtro antirrebote que exige 4 barridos completos iguales antes de validar una tecla y emitir el pulso \texttt{key\_valid}.
+    \item \texttt{code\_checker.v}: Almacena los dígitos ingresados, permite limpiar la secuencia con la tecla \texttt{'*'} (\texttt{0xE}) y comprueba al presionar \texttt{'\#'} (\texttt{0xF}) si los 4 dígitos coinciden con la clave de restablecimiento \texttt{1234}.
+    \item \texttt{button\_pulse.v}: Sincroniza mediante dos flip-flops el botón \texttt{BTN0} de la Zybo y filtra rebotes mecánicos durante $20\text{ ms}$.
+\end{itemize}
+
+\begin{lstlisting}[caption={Código de \texttt{keypad\_scanner.v}, \texttt{code\_checker.v} y \texttt{button\_pulse.v}.}, label={lst:keypad_code}]
+// keypad_scanner.v
+module keypad_scanner #(
+    parameter integer CLK_HZ      = 100_000_000,
+    parameter integer ROW_HZ      = 1000,
+    parameter integer STABLE_SCAN = 4
+)(
+    input  wire       clk,
+    input  wire       rst_n,
+    output reg  [3:0] row,
+    input  wire [3:0] col,
+    output reg  [3:0] key_code,
+    output reg        key_valid
+);
+    localparam integer ROW_TICKS = CLK_HZ / ROW_HZ;
+    reg  [3:0]  col_s1, col_s2;
+    reg  [31:0] tick_cnt;
+    reg  [1:0]  row_idx;
+    reg  [15:0] snap, last_snap, stable;
+    reg  [7:0]  same_cnt;
+    wire [15:0] snap_full = snap | ({12'd0, ~col_s2} << (row_idx * 4));
+
+    function [3:0] idx_to_code(input [3:0] idx);
+        case (idx)
+            4'd0:  idx_to_code = 4'h1;  4'd1:  idx_to_code = 4'h2;
+            4'd2:  idx_to_code = 4'h3;  4'd3:  idx_to_code = 4'hA;
+            4'd4:  idx_to_code = 4'h4;  4'd5:  idx_to_code = 4'h5;
+            4'd6:  idx_to_code = 4'h6;  4'd7:  idx_to_code = 4'hB;
+            4'd8:  idx_to_code = 4'h7;  4'd9:  idx_to_code = 4'h8;
+            4'd10: idx_to_code = 4'h9;  4'd11: idx_to_code = 4'hC;
+            4'd12: idx_to_code = 4'hE;  4'd13: idx_to_code = 4'h0;
+            4'd14: idx_to_code = 4'hF;  4'd15: idx_to_code = 4'hD;
+        endcase
+    endfunction
+
+    function [3:0] first_set(input [15:0] v);
+        integer i;
+        begin
+            first_set = 4'd0;
+            for (i = 15; i >= 0; i = i - 1)
+                if (v[i]) first_set = i[3:0];
+        end
+    endfunction
+
+    always @(posedge clk) begin col_s1 <= col; col_s2 <= col_s1; end
+
+    always @(*) begin row = 4'b1111; row[row_idx] = 1'b0; end
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            tick_cnt <= 0; row_idx <= 0; snap <= 0; last_snap <= 0;
+            same_cnt <= 0; stable <= 0; key_code <= 0; key_valid <= 0;
+        end else begin
+            key_valid <= 1'b0;
+            if (tick_cnt == ROW_TICKS - 1) begin
+                tick_cnt <= 0;
+                if (row_idx == 2'd3) begin
+                    if (snap_full == last_snap) begin
+                        if (same_cnt < STABLE_SCAN - 1) same_cnt <= same_cnt + 1'b1;
+                        else if (stable != snap_full) begin
+                            if (stable == 16'd0 && snap_full != 16'd0) begin
+                                key_code  <= idx_to_code(first_set(snap_full));
+                                key_valid <= 1'b1;
+                            end
+                            stable <= snap_full;
+                        end
+                    end else same_cnt <= 0;
+                    last_snap <= snap_full;
+                    snap      <= 0;
+                end else snap <= snap_full;
+                row_idx <= row_idx + 1'b1;
+            end else tick_cnt <= tick_cnt + 1;
+        end
+    end
+endmodule
+
+// code_checker.v
+module code_checker #(
+    parameter [15:0] CODE = 16'h1234
+)(
+    input  wire       clk,
+    input  wire       rst_n,
+    input  wire [3:0] key_code,
+    input  wire       key_valid,
+    output reg        code_ok,
+    output reg        code_err
+);
+    localparam [3:0] KEY_CLEAR = 4'hE;   // '*'
+    localparam [3:0] KEY_ENTER = 4'hF;   // '#'
+
+    reg  [15:0] digits;
+    reg  [2:0]  count;
+    wire        is_digit = (key_code <= 4'd9);
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            digits <= 0; count <= 0; code_ok <= 0; code_err <= 0;
+        end else begin
+            code_ok  <= 1'b0;
+            code_err <= 1'b0;
+            if (key_valid) begin
+                if (is_digit) begin
+                    digits <= {digits[11:0], key_code};
+                    if (count < 3'd5) count <= count + 1'b1;
+                end else if (key_code == KEY_CLEAR) begin
+                    digits <= 0; count <= 0;
+                end else if (key_code == KEY_ENTER) begin
+                    if (count == 3'd4 && digits == CODE) code_ok  <= 1'b1;
+                    else                                 code_err <= 1'b1;
+                    digits <= 0; count <= 0;
+                end
+            end
+        end
+    end
+endmodule
+
+// button_pulse.v
+module button_pulse #(
+    parameter integer CLK_HZ      = 100_000_000,
+    parameter integer DEBOUNCE_MS = 20
+)(
+    input  wire clk,
+    input  wire rst_n,
+    input  wire btn,
+    output reg  pulse
+);
+    localparam integer N = CLK_HZ / 1000 * DEBOUNCE_MS;
+    reg         btn_s1, btn_s2, stable;
+    reg  [31:0] cnt;
+
+    always @(posedge clk) begin btn_s1 <= btn; btn_s2 <= btn_s1; end
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin cnt <= 0; stable <= 0; pulse <= 0; end
+        else begin
+            pulse <= 1'b0;
+            if (btn_s2 == stable) cnt <= 0;
+            else if (cnt >= N - 1) begin
+                cnt <= 0; stable <= btn_s2;
+                if (btn_s2) pulse <= 1'b1;
+            end else cnt <= cnt + 1;
+        end
+    end
+endmodule
+\end{lstlisting}
+
+\subsubsection{Controlador del Display TM1637 (\texttt{tm1637\_display.v})}
+Convierte el valor binario de 14 bits (\texttt{0} a \texttt{9999}) a BCD mediante el algoritmo \textit{Double Dabble}, apaga los ceros a la izquierda, traduce cada dígito a su patrón de 7 segmentos y transmite las tramas seriales por los pines \texttt{tm\_clk} y \texttt{tm\_dio} a $100\text{ kHz}$ con un refresco de $50\text{ ms}$.
+
+\begin{lstlisting}[caption={Código del controlador del display de 4 dígitos (\texttt{tm1637\_display.v}).}, label={lst:tm1637}]
+// tm1637_display.v
+module tm1637_display #(
+    parameter integer CLK_HZ     = 100_000_000,
+    parameter integer BIT_HZ     = 100_000,
+    parameter integer REFRESH_MS = 50,
+    parameter [2:0]   BRILLO     = 3'd7
+)(
+    input  wire        clk,
+    input  wire        rst_n,
+    input  wire [13:0] value,
+    output reg         tm_clk,
+    output wire        dio_low
+);
+    localparam integer STEP_TICKS    = CLK_HZ / (2 * BIT_HZ);
+    localparam integer REFRESH_TICKS = CLK_HZ / 1000 * REFRESH_MS;
+
+    localparam [3:0] S_IDLE    = 4'd0,  S_START   = 4'd1,  S_BIT_LO  = 4'd2,
+                     S_BIT_D   = 4'd3,  S_BIT_HI  = 4'd4,  S_ACK_LO  = 4'd5,
+                     S_ACK_D   = 4'd6,  S_ACK_HI  = 4'd7,  S_STOP_1  = 4'd8,
+                     S_STOP_1D = 4'd9,  S_STOP_2  = 4'd10, S_STOP_3  = 4'd11;
+
+    reg  [15:0] step_cnt;
+    wire        step = (step_cnt == STEP_TICKS - 1);
+    reg  [31:0] refresh_cnt;
+    reg  [3:0]  state;
+    reg  [1:0]  trans;
+    reg  [2:0]  byte_idx, bit_idx;
+    reg         dio_val;
+    reg  [13:0] value_lat;
+    wire [3:0]  bcd3, bcd2, bcd1, bcd0;
+    wire [7:0]  seg3, seg2, seg1, seg0;
+    reg  [7:0]  cur_byte;
+    wire [2:0]  n_bytes = (trans == 2'd1) ? 3'd5 : 3'd1;
+
+    function [7:0] dig_to_seg(input [3:0] d);
+        case (d)
+            4'd0: dig_to_seg = 8'h3F;  4'd1: dig_to_seg = 8'h06;
+            4'd2: dig_to_seg = 8'h5B;  4'd3: dig_to_seg = 8'h4F;
+            4'd4: dig_to_seg = 8'h66;  4'd5: dig_to_seg = 8'h6D;
+            4'd6: dig_to_seg = 8'h7D;  4'd7: dig_to_seg = 8'h07;
+            4'd8: dig_to_seg = 8'h7F;  4'd9: dig_to_seg = 8'h6F;
+            default: dig_to_seg = 8'h00;
+        endcase
+    endfunction
+
+    function [15:0] bin_to_bcd(input [13:0] bin);
+        integer i;
+        reg [29:0] sh;
+        begin
+            sh = {16'd0, bin};
+            for (i = 0; i < 14; i = i + 1) begin
+                if (sh[17:14] >= 5) sh[17:14] = sh[17:14] + 3;
+                if (sh[21:18] >= 5) sh[21:18] = sh[21:18] + 3;
+                if (sh[25:22] >= 5) sh[25:22] = sh[25:22] + 3;
+                if (sh[29:26] >= 5) sh[29:26] = sh[29:26] + 3;
+                sh = sh << 1;
+            end
+            bin_to_bcd = sh[29:14];
+        end
+    endfunction
+
+    assign {bcd3, bcd2, bcd1, bcd0} = bin_to_bcd(value_lat);
+    assign seg3 = (bcd3 == 0)                           ? 8'h00 : dig_to_seg(bcd3);
+    assign seg2 = (bcd3 == 0 && bcd2 == 0)              ? 8'h00 : dig_to_seg(bcd2);
+    assign seg1 = (bcd3 == 0 && bcd2 == 0 && bcd1 == 0) ? 8'h00 : dig_to_seg(bcd1);
+    assign seg0 = dig_to_seg(bcd0);
+
+    always @(*) begin
+        case (trans)
+            2'd0:    cur_byte = 8'h40;
+            2'd1:    case (byte_idx)
+                         3'd0:    cur_byte = 8'hC0;
+                         3'd1:    cur_byte = seg3;
+                         3'd2:    cur_byte = seg2;
+                         3'd3:    cur_byte = seg1;
+                         default: cur_byte = seg0;
+                     endcase
+            default: cur_byte = {5'b10001, BRILLO};
+        endcase
+    end
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n)    step_cnt <= 0;
+        else if (step) step_cnt <= 0;
+        else           step_cnt <= step_cnt + 1'b1;
+    end
+
+    assign dio_low = ~dio_val;
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            state <= S_IDLE; tm_clk <= 1'b1; dio_val <= 1'b1;
+            trans <= 0; byte_idx <= 0; bit_idx <= 0; refresh_cnt <= 0; value_lat <= 0;
+        end else begin
+            if (refresh_cnt < REFRESH_TICKS) refresh_cnt <= refresh_cnt + 1;
+            if (step) begin
+                case (state)
+                    S_IDLE: begin
+                        tm_clk <= 1'b1; dio_val <= 1'b1;
+                        if (refresh_cnt >= REFRESH_TICKS) begin
+                            refresh_cnt <= 0;
+                            value_lat   <= (value > 14'd9999) ? 14'd9999 : value;
+                            trans <= 0; state <= S_START;
+                        end
+                    end
+                    S_START:   begin dio_val <= 1'b0; byte_idx <= 0; bit_idx <= 0; state <= S_BIT_LO; end
+                    S_BIT_LO:  begin tm_clk <= 1'b0; state <= S_BIT_D; end
+                    S_BIT_D:   begin dio_val <= cur_byte[bit_idx]; state <= S_BIT_HI; end
+                    S_BIT_HI:  begin
+                        tm_clk <= 1'b1;
+                        if (bit_idx == 3'd7) state <= S_ACK_LO;
+                        else begin bit_idx <= bit_idx + 1'b1; state <= S_BIT_LO; end
+                    end
+                    S_ACK_LO:  begin tm_clk <= 1'b0; state <= S_ACK_D; end
+                    S_ACK_D:   begin dio_val <= 1'b1; state <= S_ACK_HI; end
+                    S_ACK_HI:  begin
+                        tm_clk <= 1'b1; bit_idx <= 0;
+                        if (byte_idx == n_bytes - 1) state <= S_STOP_1;
+                        else begin byte_idx <= byte_idx + 1'b1; state <= S_BIT_LO; end
+                    end
+                    S_STOP_1:  begin tm_clk <= 1'b0; state <= S_STOP_1D; end
+                    S_STOP_1D: begin dio_val <= 1'b0; state <= S_STOP_2; end
+                    S_STOP_2:  begin tm_clk <= 1'b1; state <= S_STOP_3; end
+                    S_STOP_3:  begin
+                        dio_val <= 1'b1;
+                        if (trans == 2'd2) state <= S_IDLE;
+                        else begin trans <= trans + 1'b1; state <= S_START; end
+                    end
+                    default: state <= S_IDLE;
+                endcase
+            end
+        end
+    end
+endmodule
+\end{lstlisting}
+
+\subsubsection{Módulo Integrador Top y Restricciones Físicas}
+El módulo \texttt{gas\_alarm\_pl} (\texttt{gas\_alarm\_pl.v}) une todos los bloques anteriores e instancia de manera explícita las primitivas \texttt{IOBUF} de Xilinx para manejar en colector abierto las líneas \texttt{dht\_data} y \texttt{tm\_dio}. La Tabla \ref{tab:pines_xdc} resume la asignación de pines definida en \texttt{gas\_alarm\_zybo\_z7\_10.xdc}.
+
+\begin{lstlisting}[caption={Módulo Top de la lógica programable (\texttt{gas\_alarm\_pl.v}).}, label={lst:gas_alarm_pl}]
+// gas_alarm_pl.v
+module gas_alarm_pl #(
+    parameter integer CLK_HZ        = 100_000_000,
+    parameter [15:0]  RESET_CODE    = 16'h1234,
+    parameter integer TH_LOCAL      = 10,
+    parameter integer TH_REMOTE     = 20,
+    parameter integer T_PRE_MS      = 5_000,
+    parameter integer T_ACK_MS      = 60_000,
+    parameter integer DHT_PERIOD_MS = 2000
+)(
+    (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK" *)
+    (* X_INTERFACE_PARAMETER = "ASSOCIATED_RESET rst_n" *)
+    input  wire        clk,
+    (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 rst_n RST" *)
+    (* X_INTERFACE_PARAMETER = "POLARITY ACTIVE_LOW" *)
+    input  wire        rst_n,
+
+    output wire [3:0]  kp_row,
+    input  wire [3:0]  kp_col,
+    inout  wire        dht_data,
+    input  wire        btn_atendido,
+    output wire        buzzer,
+    output wire        led_green,
+    output wire        led_amber,
+    output wire        led_red,
+    (* X_INTERFACE_IGNORE = "true" *)
+    output wire        tm_clk,
+    inout  wire        tm_dio,
+
+    output wire [31:0] to_ps_0,
+    output wire [31:0] to_ps_1,
+    input  wire [31:0] from_ps
+);
+    wire [3:0]  key_code;
+    wire        key_valid, code_ok, code_err;
+    wire        btn_pulse, attended;
+    wire        dht_oe, dht_in, dht_ok, dht_new;
+    wire [15:0] humidity, temperature;
+    wire [7:0]  pct_lie     = from_ps[7:0];
+    wire        remote_sent = from_ps[8];
+    wire [13:0] disp_value  = from_ps[29:16];
+    wire [2:0]  state;
+    wire        remote_req, tm_dio_low;
+
+    reg  [3:0]  last_key;
+    reg         key_toggle, err_toggle, dht_toggle;
+
+    keypad_scanner #(.CLK_HZ(CLK_HZ)) u_keypad (
+        .clk(clk), .rst_n(rst_n), .row(kp_row), .col(kp_col),
+        .key_code(key_code), .key_valid(key_valid)
+    );
+
+    code_checker #(.CODE(RESET_CODE)) u_code (
+        .clk(clk), .rst_n(rst_n), .key_code(key_code),
+        .key_valid(key_valid), .code_ok(code_ok), .code_err(code_err)
+    );
+
+    button_pulse #(.CLK_HZ(CLK_HZ)) u_btn (
+        .clk(clk), .rst_n(rst_n), .btn(btn_atendido), .pulse(btn_pulse)
+    );
+
+    assign attended = btn_pulse | (key_valid & (key_code == 4'hA));
+
+    IOBUF u_dht_iobuf (
+        .IO(dht_data), .I(1'b0), .T(~dht_oe), .O(dht_in)
+    );
+
+    dht22_reader #(.CLK_HZ(CLK_HZ), .PERIOD_MS(DHT_PERIOD_MS)) u_dht (
+        .clk(clk), .rst_n(rst_n), .data_i(dht_in), .data_oe(dht_oe),
+        .humidity(humidity), .temperature(temperature),
+        .data_ok(dht_ok), .new_data(dht_new), .err(), .err_state()
+    );
+
+    alarm_fsm #(
+        .CLK_HZ(CLK_HZ), .TH_LOCAL(TH_LOCAL), .TH_REMOTE(TH_REMOTE),
+        .T_PRE_MS(T_PRE_MS), .T_ACK_MS(T_ACK_MS)
+    ) u_fsm (
+        .clk(clk), .rst_n(rst_n), .pct_lie(pct_lie), .attended(attended),
+        .code_ok(code_ok), .remote_sent(remote_sent), .state(state),
+        .buzzer(buzzer), .led_green(led_green), .led_amber(led_amber),
+        .led_red(led_red), .remote_req(remote_req)
+    );
+
+    tm1637_display #(.CLK_HZ(CLK_HZ)) u_disp (
+        .clk(clk), .rst_n(rst_n), .value(disp_value),
+        .tm_clk(tm_clk), .dio_low(tm_dio_low)
+    );
+
+    IOBUF u_tm_dio_iobuf (
+        .IO(tm_dio), .I(1'b0), .T(~tm_dio_low), .O()
+    );
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            last_key <= 0; key_toggle <= 0; err_toggle <= 0; dht_toggle <= 0;
+        end else begin
+            if (key_valid) begin last_key <= key_code; key_toggle <= ~key_toggle; end
+            if (code_err) err_toggle <= ~err_toggle;
+            if (dht_new)  dht_toggle <= ~dht_toggle;
+        end
+    end
+
+    assign to_ps_0 = {humidity, temperature};
+    assign to_ps_1 = {18'd0, err_toggle, key_toggle, last_key,
+                      2'b00, dht_toggle, dht_ok, remote_req, state};
+endmodule
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\caption{Asignación de pines en la placa Zybo Z7-10 (\texttt{gas\_alarm\_zybo\_z7\_10.xdc}).}
+\label{tab:pines_xdc}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{p{3.0cm} p{2.8cm} p{2.2cm} p{2.4cm} p{3.6cm}}
+\toprule
+\textbf{Periférico} & \textbf{Puerto} & \textbf{Conector} & \textbf{Pin FPGA} & \textbf{Configuración} \\
+\midrule
+Sensor MQ-6 (+) & \texttt{Vaux14\_v\_p} & Pmod JA1 & \texttt{N15} & Entrada XADC (máx. $1\text{ V}$) \\
+Sensor MQ-6 (--) & \texttt{Vaux14\_v\_n} & Pmod JA7 & \texttt{N16} & Referencia XADC (GND) \\
+Teclado Filas 0--3 & \texttt{kp\_row[0:3]} & Pmod JC1--JC4 & \texttt{V15, W15, T11, T10} & \texttt{LVCMOS33} \\
+Teclado Col. 0--3 & \texttt{kp\_col[0:3]} & Pmod JC7--JC10 & \texttt{W14, Y14, T12, U12} & \texttt{LVCMOS33} + \texttt{PULLUP} \\
+Sensor DHT22 & \texttt{dht\_data} & Pmod JD1 & \texttt{T14} & \texttt{LVCMOS33} + \texttt{PULLUP} \\
+Buzzer & \texttt{buzzer} & Pmod JD2 & \texttt{T15} & \texttt{LVCMOS33} (vía transistor) \\
+LEDs (V, A, R) & \texttt{led\_green/amber/red} & Pmod JD3, 4, 7 & \texttt{P14, R14, U14} & \texttt{LVCMOS33} \\
+Display TM1637 & \texttt{tm\_clk}, \texttt{tm\_dio} & Pmod JD8, JD9 & \texttt{U15, V17} & \texttt{LVCMOS33} (\texttt{PULLUP} DIO) \\
+Módulo ESP32 & \texttt{UART\_0\_txd/rxd} & Pmod JE1, JE2 & \texttt{V12, W16} & \texttt{LVCMOS33} \\
+Botón Atendido & \texttt{btn\_atendido} & Placa \texttt{BTN0} & \texttt{K18} & \texttt{LVCMOS33} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% SECCION 6: VIDEOS DE EVIDENCIA Y PRESUPUESTO
+% ============================================================================
+\section{Evidencias de Funcionamiento y Presupuesto}
+
+\subsection{Montaje Experimental y Videos del Desarrollo}
+
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.8\textwidth]{montaje_fisico.jpg}
+    \fbox{\parbox[c][3.8cm][c]{0.85\textwidth}{\centering \textit{[Espacio para insertar fotografía del montaje físico en protoboard con la Zybo Z7-10]}}}
+    \caption{Montaje experimental de la Zybo Z7-10 conectada a los periféricos a través de los puertos Pmod.}
+    \label{fig:montaje}
+\end{figure}
+
+A continuación se relacionan los enlaces a los videos donde se presentan las pruebas de los módulos implementados:
+
+\begin{itemize}
+    \item \textbf{Video 1 -- Diseño en Vivado e integración de bloques:} \href{https://youtu.be/LINK_VIDEO_1}{Enlace al video 1}
+    \item \textbf{Video 2 -- Lectura de sensores (MQ-6 y DHT22) y visualización en display TM1637:} \href{https://youtu.be/LINK_VIDEO_2}{Enlace al video 2}
+    \item \textbf{Video 3 -- Prueba de la máquina de estados de la alarma y desbloqueo por teclado:} \href{https://youtu.be/LINK_VIDEO_3}{Enlace al video 3}
+\end{itemize}
+
+\subsection{Presupuesto}
+La Tabla \ref{tab:presupuesto} presenta el presupuesto(\texttt{gas\_alarm\_zybo\_z7\_10.xdc}):
+
+\begin{table}[H]
+\centering
+\caption{Presupuesto consolidado.}
+\label{tab:presupuesto}
+\renewcommand{\arraystretch}{1.25}
+\footnotesize
+\begin{tabular}{p{3.4cm} p{7.6cm} r}
+\toprule
+\textbf{Categoría} & \textbf{Componentes físicos y función en el sistema} & \textbf{Costo (COP)} \\
+\midrule
+Comunicación y sensórica & Módulo Wi-Fi \textbf{ESP32} (Pmod JE, aviso remoto por UART), sensor de gas \textbf{MQ-6} (Pmod JA, canal \texttt{Vaux14}) y sensor digital \textbf{DHT22} (Pmod JD1) & \$52.000 \\
+\midrule
+Interfaz de usuario y actuadores & Teclado de membrana \textbf{4x3 / 4x4} (Pmod JC), \textbf{buzzer} activo de 5 V (Pmod JD2), \textbf{3 LEDs} (verde, ámbar y rojo en Pmod JD3, JD4 y JD7), transistor NPN, resistencias limitadoras y \textbf{divisor resistivo a 1 V} para proteger el XADC, más fuente de 5 V & \$30.000 \\
+\midrule
+Visualización & Módulo display de 4 dígitos de 7 segmentos con controlador \textbf{TM1637} (Pmod JD8 \texttt{tm\_clk} y JD9 \texttt{tm\_dio}) & \$5.000 \\
+\midrule
+Ensamblaje y cableado & Protoboard y cables jumper macho-hembra / macho-macho para conexión a los puertos Pmod JA, JC, JD y JE & \$25.000 \\
+\midrule
+Montaje de prueba & Contenedor transparente hermético (2 L) y lata de gas butano para pruebas controladas de acumulación & \$33.000 \\
+\midrule
+Plataforma FPGA & Tarjeta \textbf{Digilent Zybo Z7-10} (incluye el botón integrado \texttt{BTN0} usado como \texttt{btn\_atendido}; en préstamo del laboratorio) & \$0 \\
+\midrule
+\textbf{Subtotal materiales} & & \textbf{\$145.000} \\
+Imprevistos (10\,\%) & Repuesto en caso de daño de un sensor o componente pasivo & \$14.500 \\
+\textbf{Total prototipo} & & \textbf{\$159.500} \\
+\midrule
+Personal & 3 estudiantes $\times$ 4 h/semana $\times$ 12 semanas = 144 h $\times$ \$7.500/h & \$1.080.000 \\
+\textbf{Total del proyecto} & \textbf{Prototipo + personal} & \textbf{\$1.239.500} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+% REFERENCIAS
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{conpes3975}
+DNP, ``CONPES 3975: Política Nacional para la Transformación Digital,'' Bogotá, 2019.
+
+\bibitem{ley1523}
+Congreso de Colombia, ``Ley 1523: Sistema Nacional de Gestión del Riesgo,'' \textit{D. O.}, 2012.
+
+\bibitem{fasecolda2026}
+Federación de Aseguradores Colombianos (Fasecolda), ``Comunicado Convención,'' 29 de septiembre de 2026. [En línea]. Disponible en: \url{https://www.fasecolda.com/wp-content/uploads/COMUNICADO-CONVENCION_29-de-septiembre20261007.pdf}
+
+\bibitem{dane2023}
+Departamento Administrativo Nacional de Estadística (DANE), ``Encuesta Nacional de Calidad de Vida (ECV) -- Déficit habitacional y características de la vivienda,'' Bogotá, Colombia, 2023.
+
+\bibitem{infiiot2026}
+InfiIoT Labs, \textit{The Six IoT Product Failure Modes: Engineering Field Report}, Modo F-02 (Latency as a product defect) y Modo F-06 (Offline survival / Graceful degradation), 2026. [En línea]. Disponible en: \url{https://www.infiiot.com/labs/six-iot-failure-modes}
+
+\bibitem{ipcc2021}
+Panel Intergubernamental sobre el Cambio Climático (IPCC), \textit{Sixth Assessment Report: Climate Change -- The Physical Science Basis}, Capítulo 5: Global Carbon and Other Biogeochemical Cycles and Feedbacks, Ginebra, Suiza, 2021.
+
+\bibitem{creg059}
+Comisión de Regulación de Energía y Gas, ``Resolución CREG 059 de 2012.''
+
+\bibitem{minminas90902}
+MinMinas, ``Res. 90902: Reglamento Técnico para Instalaciones Internas de Gas Combustible,'' \textit{D. O.}, 2013.
+
+\bibitem{ntc5256}
+ICONTEC, ``NTC 5256: Detectores de gas combustible y monóxido,'' 2004, y ``NTC 3632.''
+
+\bibitem{adedokun2025}
+A.~O. Adedokun, S.~A. Adefegha, and A.~A. Eniola, ``Smart IoT-Based Monitoring System for CNG Cylinder Safety,'' \textit{International Journal of Research and Innovation in Applied Science (IJRIAS)}, vol.~10, no.~2, pp.~651--662, Mar. 2025. [En línea]. Disponible: \url{https://rsisinternational.org/journals/ijrias/DigitalLibrary/volume-10-issue-2/651-662.pdf}
+
+\bibitem{kidde}
+Kidde, \textit{Product Data Sheet: KN-COEG-3 Plug-in Carbon Monoxide and Explosive Gas Alarm with Digital Display}, Ref. 21025983A, Mebane, NC, USA. [En línea]. Disponible: \url{https://brand.kidde.com/m/3b4842b041e2a26e/original/PDS_KN-COEG-3.pdf}
+
+\bibitem{gadade}
+K.~Gadade \textit{et al.}, ``IoT-Based Industrial Plant Safety Gas Leakage System,'' Repositorio de código abierto en GitHub. [En línea]. Disponible: \url{https://github.com/kalyanigadade26/IoT-Based-Industrial-Plant-Safety-Gas-Leakage-System}
+
+\bibitem{portafolio2022}
+Portafolio, ``El 87,6\,\% de los hogares colombianos cocina con gas combustible: 67\,\% con gas natural y 20,6\,\% con GLP (con datos de Promigas),'' 2022.
+
+\bibitem{dnbc2026}
+Dirección Nacional de Bomberos de Colombia (DNBC), ``Reporte Nacional de Emergencias No. 87,'' 2 de junio de 2026. Recuperado de: \url{https://dnbc.gov.co/reporte-nacional-de-emergencias-no-87/}
+
+\bibitem{islam2022}
+G.~Z. Islam \textit{et al.}, ``IoT-based intelligent gas leakage detection and fire protection system,'' \textit{International Journal of Interactive Mobile Technologies}, vol.~16, no.~21, pp.~49--70, 2022.
+
+\end{thebibliography}
+
+\end{document}

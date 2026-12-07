@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 560" width="1160" height="560">
+  <defs>
+    <style>
+      .bg-canvas { fill: #ffffff; }
+      .txt-b { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: bold; fill: #000000; }
+      .txt-s { font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; fill: #333333; }
+      .lbl { font-family: Arial, Helvetica, sans-serif; font-size: 10px; fill: #000000; }
+      .cont { fill: #f5f5f5; stroke: #666666; stroke-width: 1.3; stroke-dasharray: 6,4; }
+      .sub-ps { fill: #ffffff; stroke: #6c8ebf; stroke-width: 1.3; stroke-dasharray: 5,3; }
+      .sub-pl { fill: #ffffff; stroke: #82b366; stroke-width: 1.3; stroke-dasharray: 5,3; }
+      .w-box { fill: #ffffff; stroke: #000000; stroke-width: 1.1; }
+      .b-box { fill: #dae8fc; stroke: #6c8ebf; stroke-width: 1.2; }
+      .g-box { fill: #d5e8d4; stroke: #82b366; stroke-width: 1.2; }
+      .y-box { fill: #fff2cc; stroke: #d6b656; stroke-width: 1.2; }
+      .o-box { fill: #ffe6cc; stroke: #d79b00; stroke-width: 1.2; }
+      .r-box { fill: #f8cecc; stroke: #b85450; stroke-width: 1.2; }
+      .p-box { fill: #e1d5e7; stroke: #9673a6; stroke-width: 1.2; }
+      .line { fill: none; stroke: #000000; stroke-width: 1.15; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1160" height="560" class="bg-canvas"/>
+
+  <!-- ==================== ZYBO Z7-10 (ZYNQ-7000) ==================== -->
+  <rect x="252" y="18" width="626" height="524" rx="8" class="cont"/>
+  <text x="565" y="40" text-anchor="middle" class="txt-b">Digilent Zybo Z7-10 (SoC Xilinx Zynq-7000)</text>
+
+  <!-- Subcontenedor PS (ARM) -->
+  <rect x="272" y="54" width="586" height="156" rx="6" class="sub-ps"/>
+  <text x="288" y="75" class="txt-b">PS - Procesador ARM Cortex-A9 (Vitis: main_final.c)</text>
+
+  <rect x="290" y="94" width="154" height="84" rx="6" class="b-box"/>
+  <text x="367" y="119" text-anchor="middle" class="txt-b">XADC Wizard</text>
+  <text x="367" y="137" text-anchor="middle" class="txt-s">VAUX14 (JA1 / JA7)</text>
+  <text x="367" y="153" text-anchor="middle" class="txt-s">12 bits · 0 a 1 V</text>
+  <text x="367" y="168" text-anchor="middle" class="txt-s">(Prom. 16 muestras)</text>
+
+  <line x1="444" y1="136" x2="476" y2="136" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="476" y="94" width="204" height="84" rx="6" class="b-box"/>
+  <text x="578" y="117" text-anchor="middle" class="txt-b">Calculo y Compensacion</text>
+  <text x="578" y="135" text-anchor="middle" class="txt-s">Rs/R0 corregido por f(T, HR)</text>
+  <text x="578" y="152" text-anchor="middle" class="txt-s">ppm = 51.3 * ratio^(-1.313)</text>
+  <text x="578" y="168" text-anchor="middle" class="txt-s">% LIE = ppm / 16000 * 100</text>
+
+  <line x1="680" y1="136" x2="710" y2="136" class="line" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <rect x="710" y="94" width="132" height="84" rx="6" class="g-box"/>
+  <text x="776" y="121" text-anchor="middle" class="txt-b">AXI UART Lite</text>
+  <text x="776" y="139" text-anchor="middle" class="txt-s">115200 baudios</text>
+  <text x="776" y="156" text-anchor="middle" class="txt-s">Pmod JE1 (TX)</text>
+  <text x="776" y="170" text-anchor="middle" class="txt-s">Pmod JE2 (RX)</text>
+
+  <!-- Puente AXI GPIO -->
+  <rect x="380" y="232" width="376" height="44" rx="6" class="p-box"/>
+  <text x="568" y="251" text-anchor="middle" class="txt-b">Puente AXI GPIO (3 buses de 32 bits)</text>
+  <text x="568" y="267" text-anchor="middle" class="txt-s">PL-&gt;PS: to_ps_0, to_ps_1  |  PS-&gt;PL: from_ps</text>
+
+  <line x1="568" y1="210" x2="568" y2="232" class="line" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="568" y1="276" x2="568" y2="298" class="line" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- Subcontenedor PL (FPGA) -->
+  <rect x="272" y="298" width="586" height="226" rx="6" class="sub-pl"/>
+  <text x="288" y="319" class="txt-b">PL - Logica Programable FPGA a 100 MHz (Vivado: gas_alarm_pl.v)</text>
+
+  <rect x="290" y="336" width="174" height="50" rx="6" class="b-box"/>
+  <text x="377" y="357" text-anchor="middle" class="txt-b">Teclado y Codigo</text>
+  <text x="377" y="373" text-anchor="middle" class="txt-s">keypad_scanner + code_checker</text>
+
+  <rect x="290" y="396" width="174" height="48" rx="6" class="b-box"/>
+  <text x="377" y="416" text-anchor="middle" class="txt-b">button_pulse</text>
+  <text x="377" y="432" text-anchor="middle" class="txt-s">2-FF + antirrebote 20 ms</text>
+
+  <rect x="290" y="456" width="174" height="50" rx="6" class="g-box"/>
+  <text x="377" y="477" text-anchor="middle" class="txt-b">dht22_reader + IOBUF</text>
+  <text x="377" y="493" text-anchor="middle" class="txt-s">1-wire cada 2 s + checksum</text>
+
+  <rect x="502" y="340" width="174" height="92" rx="6" class="y-box"/>
+  <text x="589" y="366" text-anchor="middle" class="txt-b">alarm_fsm</text>
+  <text x="589" y="384" text-anchor="middle" class="txt-s">FSM 6 estados (100 MHz)</text>
+  <text x="589" y="400" text-anchor="middle" class="txt-s">10% / &lt;8% / 20% LIE</text>
+  <text x="589" y="416" text-anchor="middle" class="txt-s">Timers 5 s, 60 s, 30 s</text>
+
+  <rect x="502" y="454" width="174" height="52" rx="6" class="p-box"/>
+  <text x="589" y="476" text-anchor="middle" class="txt-b">Registros toggle</text>
+  <text x="589" y="492" text-anchor="middle" class="txt-s">Eventos 10 ns -&gt; 100 ms</text>
+
+  <rect x="706" y="436" width="136" height="70" rx="6" class="b-box"/>
+  <text x="774" y="460" text-anchor="middle" class="txt-b">tm1637_display</text>
+  <text x="774" y="477" text-anchor="middle" class="txt-s">BCD + 7 seg</text>
+  <text x="774" y="493" text-anchor="middle" class="txt-s">2 hilos + IOBUF</text>
+
+  <!-- Conexiones internas PL -->
+  <line x1="464" y1="361" x2="502" y2="361" class="line" marker-end="url(#arrow)"/>
+  <line x1="464" y1="416" x2="502" y2="416" class="line" marker-end="url(#arrow)"/>
+  <line x1="464" y1="481" x2="502" y2="481" class="line" marker-end="url(#arrow)"/>
+  <line x1="589" y1="432" x2="589" y2="454" class="line" marker-end="url(#arrow)"/>
+
+  <!-- ==================== ENTRADAS EXTERNAS (IZQUIERDA) ==================== -->
+  <rect x="20" y="96" width="184" height="80" rx="6" class="y-box"/>
+  <text x="112" y="121" text-anchor="middle" class="txt-b">Sensor de Gas MQ-6</text>
+  <text x="112" y="139" text-anchor="middle" class="txt-s">Butano / GLP (Vc = 4.87 V)</text>
+  <text x="112" y="156" text-anchor="middle" class="txt-s">Divisor 34.3k / 10k -&gt; JA1</text>
+
+  <rect x="20" y="336" width="184" height="50" rx="6" class="w-box"/>
+  <text x="112" y="357" text-anchor="middle" class="txt-b">Teclado 4x3 (Pmod JC)</text>
+  <text x="112" y="373" text-anchor="middle" class="txt-s">0-9, *, # (Clave 1234#)</text>
+
+  <rect x="20" y="396" width="184" height="48" rx="6" class="w-box"/>
+  <text x="112" y="416" text-anchor="middle" class="txt-b">Boton BTN0 (Pin K18)</text>
+  <text x="112" y="432" text-anchor="middle" class="txt-s">Confirmacion "Atendido"</text>
+
+  <rect x="20" y="456" width="184" height="50" rx="6" class="g-box"/>
+  <text x="112" y="477" text-anchor="middle" class="txt-b">Sensor DHT22 (Pmod JD1)</text>
+  <text x="112" y="493" text-anchor="middle" class="txt-s">Temperatura y Humedad</text>
+
+  <!-- Cables entrada -->
+  <line x1="204" y1="136" x2="290" y2="136" class="line" marker-end="url(#arrow)"/>
+  <line x1="204" y1="361" x2="290" y2="361" class="line" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="204" y1="420" x2="290" y2="420" class="line" marker-end="url(#arrow)"/>
+  <line x1="204" y1="481" x2="290" y2="481" class="line" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- ==================== SALIDAS EXTERNAS (DERECHA) ==================== -->
+  <rect x="926" y="94" width="214" height="84" rx="6" class="g-box"/>
+  <text x="1033" y="121" text-anchor="middle" class="txt-b">Modulo Wi-Fi ESP32</text>
+  <text x="1033" y="139" text-anchor="middle" class="txt-s">esp32_gas_alarm.ino</text>
+  <text x="1033" y="156" text-anchor="middle" class="txt-s">UART2 (GPIO16 / GPIO17)</text>
+  <text x="1033" y="170" text-anchor="middle" class="txt-s">Responde OK / ERR</text>
+
+  <rect x="926" y="218" width="214" height="72" rx="6" class="r-box"/>
+  <text x="1033" y="244" text-anchor="middle" class="txt-b">Celular (App ntfy.sh)</text>
+  <text x="1033" y="262" text-anchor="middle" class="txt-s">Notificacion push urgente</text>
+  <text x="1033" y="278" text-anchor="middle" class="txt-s">ALERTA / RESTABLECIDO</text>
+
+  <rect x="926" y="344" width="214" height="76" rx="6" class="o-box"/>
+  <text x="1033" y="369" text-anchor="middle" class="txt-b">Actuadores Locales</text>
+  <text x="1033" y="387" text-anchor="middle" class="txt-s">LED Verde, Ambar y Rojo</text>
+  <text x="1033" y="403" text-anchor="middle" class="txt-s">Buzzer (Pmod JD2-4, JD7)</text>
+
+  <rect x="926" y="438" width="214" height="68" rx="6" class="w-box"/>
+  <text x="1033" y="463" text-anchor="middle" class="txt-b">Display TM1637 (4 digitos)</text>
+  <text x="1033" y="481" text-anchor="middle" class="txt-s">Concentracion de gas en ppm</text>
+  <text x="1033" y="496" text-anchor="middle" class="txt-s">Pmod JD8 (CLK) / JD9 (DIO)</text>
+
+  <!-- Cables salida -->
+  <line x1="842" y1="136" x2="926" y2="136" class="line" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="884" y="128" text-anchor="middle" class="lbl">UART</text>
+  <line x1="1033" y1="178" x2="1033" y2="218" class="line" marker-end="url(#arrow)"/>
+  <text x="1072" y="202" text-anchor="middle" class="lbl">Wi-Fi HTTPS</text>
+  <line x1="676" y1="382" x2="926" y2="382" class="line" marker-end="url(#arrow)"/>
+  <line x1="842" y1="472" x2="926" y2="472" class="line" marker-end="url(#arrow)"/>
+</svg>

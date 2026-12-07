@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 610" width="1100" height="610">
+  <defs>
+    <style>
+      .bg-canvas { fill: #ffffff; }
+      .txt-b { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: bold; fill: #000000; }
+      .txt-s { font-family: Arial, Helvetica, sans-serif; font-size: 11px; fill: #333333; }
+      .lbl { font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; fill: #000000; }
+      .cont { fill: #f5f5f5; stroke: #666666; stroke-width: 1.2; stroke-dasharray: 6,4; }
+      .w-box { fill: #ffffff; stroke: #000000; stroke-width: 1.1; }
+      .g-box { fill: #d5e8d4; stroke: #82b366; stroke-width: 1.2; }
+      .b-box { fill: #dae8fc; stroke: #6c8ebf; stroke-width: 1.2; }
+      .y-box { fill: #fff2cc; stroke: #d6b656; stroke-width: 1.2; }
+      .st-r { fill: #f8cecc; stroke: #b85450; stroke-width: 1.2; }
+      .line { fill: none; stroke: #000000; stroke-width: 1.15; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="610" class="bg-canvas"/>
+
+  <!-- ==================== 1. BUTTON_PULSE.V ==================== -->
+  <rect x="24" y="18" width="1052" height="146" rx="6" class="cont"/>
+  <text x="44" y="42" class="txt-b">button_pulse.v (Sincronizador y antirrebote del boton BTN0)</text>
+
+  <rect x="44" y="64" width="190" height="64" rx="6" class="w-box"/>
+  <text x="139" y="90" text-anchor="middle" class="txt-b">1. Entrada btn (BTN0)</text>
+  <text x="139" y="108" text-anchor="middle" class="txt-s">Senal asincrona con rebote</text>
+
+  <line x1="234" y1="96" x2="286" y2="96" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="286" y="64" width="230" height="64" rx="6" class="b-box"/>
+  <text x="401" y="90" text-anchor="middle" class="txt-b">2. Sincronizador 2-FF</text>
+  <text x="401" y="108" text-anchor="middle" class="txt-s">btn_s1 -&gt; btn_s2 (100 MHz)</text>
+
+  <line x1="516" y1="96" x2="568" y2="96" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="568" y="64" width="240" height="64" rx="6" class="b-box"/>
+  <text x="688" y="90" text-anchor="middle" class="txt-b">3. Filtro antirrebote 20 ms</text>
+  <text x="688" y="108" text-anchor="middle" class="txt-s">Cuenta si btn_s2 != stable</text>
+
+  <line x1="808" y1="96" x2="860" y2="96" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="860" y="64" width="196" height="64" rx="6" class="g-box"/>
+  <text x="958" y="90" text-anchor="middle" class="txt-b">4. Detector de flanco</text>
+  <text x="958" y="108" text-anchor="middle" class="txt-s">Pulso attended (1 ciclo)</text>
+
+  <!-- ==================== 2. KEYPAD_SCANNER.V ==================== -->
+  <rect x="24" y="186" width="1052" height="156" rx="6" class="cont"/>
+  <text x="44" y="210" class="txt-b">keypad_scanner.v (Barrido de teclado matricial 0-9, *, #)</text>
+
+  <rect x="44" y="234" width="214" height="68" rx="6" class="b-box"/>
+  <text x="151" y="260" text-anchor="middle" class="txt-b">1. Barrido de filas (1 ms)</text>
+  <text x="151" y="278" text-anchor="middle" class="txt-s">Activa en 0 una fila row[row_idx]</text>
+
+  <line x1="258" y1="268" x2="300" y2="268" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="234" width="224" height="68" rx="6" class="b-box"/>
+  <text x="412" y="260" text-anchor="middle" class="txt-b">2. Lectura de columnas</text>
+  <text x="412" y="278" text-anchor="middle" class="txt-s">2-FF (col_s2) y arma snap_full</text>
+
+  <line x1="524" y1="268" x2="566" y2="268" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="566" y="234" width="234" height="68" rx="6" class="b-box"/>
+  <text x="683" y="260" text-anchor="middle" class="txt-b">3. Antirrebote (cada 4 ms)</text>
+  <text x="683" y="278" text-anchor="middle" class="txt-s">Exige 4 barridos iguales (~16 ms)</text>
+
+  <line x1="800" y1="268" x2="842" y2="268" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="842" y="234" width="214" height="68" rx="6" class="y-box"/>
+  <text x="949" y="260" text-anchor="middle" class="txt-b">4. Decodifica tecla</text>
+  <text x="949" y="278" text-anchor="middle" class="txt-s">Emite key_code y key_valid</text>
+
+  <!-- ==================== 3. CODE_CHECKER.V ==================== -->
+  <rect x="24" y="364" width="1052" height="226" rx="6" class="cont"/>
+  <text x="44" y="388" class="txt-b">code_checker.v (Verificador de codigo de 4 digitos 1234#)</text>
+
+  <rect x="44" y="446" width="210" height="68" rx="6" class="w-box"/>
+  <text x="149" y="472" text-anchor="middle" class="txt-b">Recibe tecla nueva</text>
+  <text x="149" y="490" text-anchor="middle" class="txt-s">(key_valid == 1)</text>
+
+  <!-- 3 ramas segun tipo de tecla -->
+  <polyline points="254,480 300,480 300,424 356,424" class="line" marker-end="url(#arrow)"/>
+  <line x1="254" y1="480" x2="356" y2="480" class="line" marker-end="url(#arrow)"/>
+  <polyline points="254,480 300,480 300,538 356,538" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="356" y="398" width="320" height="48" rx="6" class="b-box"/>
+  <text x="516" y="418" text-anchor="middle" class="txt-b">Digito 0-9 (key_code &lt;= 9)</text>
+  <text x="516" y="435" text-anchor="middle" class="txt-s">Desplaza digits = {digits[11:0], key_code}, count + 1</text>
+
+  <rect x="356" y="456" width="320" height="48" rx="6" class="w-box"/>
+  <text x="516" y="476" text-anchor="middle" class="txt-b">Tecla '*' (KEY_CLEAR = 0xE)</text>
+  <text x="516" y="493" text-anchor="middle" class="txt-s">Borra lo escrito (digits = 0, count = 0)</text>
+
+  <rect x="356" y="514" width="320" height="52" rx="6" class="y-box"/>
+  <text x="516" y="535" text-anchor="middle" class="txt-b">Tecla '#' (KEY_ENTER = 0xF)</text>
+  <text x="516" y="553" text-anchor="middle" class="txt-s">Compara: count == 4 y digits == 16'h1234</text>
+
+  <!-- Salidas de comparacion -->
+  <polyline points="676,530 740,530 740,492 800,492" class="line" marker-end="url(#arrow)"/>
+  <text x="766" y="484" text-anchor="middle" class="lbl">Coincide</text>
+
+  <polyline points="676,548 740,548 740,554 800,554" class="line" marker-end="url(#arrow)"/>
+  <text x="766" y="568" text-anchor="middle" class="lbl">No coincide</text>
+
+  <rect x="800" y="468" width="256" height="46" rx="6" class="g-box"/>
+  <text x="928" y="487" text-anchor="middle" class="txt-b">code_ok = 1 (pulso 1 ciclo)</text>
+  <text x="928" y="503" text-anchor="middle" class="txt-s">Hacia alarm_fsm y limpia digits</text>
+
+  <rect x="800" y="528" width="256" height="46" rx="6" class="st-r"/>
+  <text x="928" y="547" text-anchor="middle" class="txt-b">code_err = 1 (pulso 1 ciclo)</text>
+  <text x="928" y="563" text-anchor="middle" class="txt-s">Invierte err_toggle y limpia digits</text>
+</svg>

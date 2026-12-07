@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 496" width="1100" height="496">
+  <defs>
+    <style>
+      .bg-canvas { fill: #ffffff; }
+      .txt-b { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: bold; fill: #000000; }
+      .txt-s { font-family: Arial, Helvetica, sans-serif; font-size: 11px; fill: #333333; }
+      .lbl { font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; fill: #000000; }
+      .cont { fill: #f5f5f5; stroke: #666666; stroke-width: 1.2; stroke-dasharray: 6,4; }
+      .w-box { fill: #ffffff; stroke: #000000; stroke-width: 1.1; }
+      .g-box { fill: #d5e8d4; stroke: #82b366; stroke-width: 1.2; }
+      .b-box { fill: #dae8fc; stroke: #6c8ebf; stroke-width: 1.2; }
+      .y-box { fill: #fff2cc; stroke: #d6b656; stroke-width: 1.2; }
+      .p-box { fill: #e1d5e7; stroke: #9673a6; stroke-width: 1.2; }
+      .st-r { fill: #f8cecc; stroke: #b85450; stroke-width: 1.2; }
+      .line { fill: none; stroke: #000000; stroke-width: 1.15; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1100" height="496" class="bg-canvas"/>
+
+  <!-- ==================== 1. REGISTROS PL -> PS (AXI GPIO 0) ==================== -->
+  <rect x="24" y="16" width="1052" height="184" rx="6" class="cont"/>
+  <text x="44" y="38" class="txt-b">1. Buses de salida hacia el procesador ARM (PL -&gt; PS : AXI GPIO 0 de 32 bits)</text>
+
+  <!-- to_ps_0 -->
+  <rect x="44" y="54" width="186" height="54" rx="4" class="w-box"/>
+  <text x="137" y="77" text-anchor="middle" class="txt-b">to_ps_0[31:0]</text>
+  <text x="137" y="94" text-anchor="middle" class="txt-s">(Canal 1: {HR, Temp})</text>
+
+  <line x1="230" y1="81" x2="268" y2="81" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="268" y="54" width="390" height="54" class="g-box"/>
+  <text x="463" y="76" text-anchor="middle" class="txt-b">Bits [31:16] : humidity[15:0]</text>
+  <text x="463" y="94" text-anchor="middle" class="txt-s">Humedad relativa del DHT22 (HR x 10)</text>
+
+  <rect x="658" y="54" width="396" height="54" class="b-box"/>
+  <text x="856" y="76" text-anchor="middle" class="txt-b">Bits [15:0] : temperature[15:0]</text>
+  <text x="856" y="94" text-anchor="middle" class="txt-s">Temperatura del DHT22 (T x 10, bit 15 = signo)</text>
+
+  <!-- to_ps_1 -->
+  <rect x="44" y="126" width="186" height="56" rx="4" class="w-box"/>
+  <text x="137" y="150" text-anchor="middle" class="txt-b">to_ps_1[31:0]</text>
+  <text x="137" y="167" text-anchor="middle" class="txt-s">(Canal 2: Estado y eventos)</text>
+
+  <line x1="230" y1="154" x2="268" y2="154" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="268" y="126" width="88" height="56" class="w-box"/>
+  <text x="312" y="149" text-anchor="middle" class="txt-b">[31:14]</text>
+  <text x="312" y="167" text-anchor="middle" class="txt-s">18'd0</text>
+
+  <rect x="356" y="126" width="92" height="56" class="st-r"/>
+  <text x="402" y="149" text-anchor="middle" class="txt-b">Bit [13]</text>
+  <text x="402" y="167" text-anchor="middle" class="txt-s">err_toggle</text>
+
+  <rect x="448" y="126" width="92" height="56" class="p-box"/>
+  <text x="494" y="149" text-anchor="middle" class="txt-b">Bit [12]</text>
+  <text x="494" y="167" text-anchor="middle" class="txt-s">key_toggle</text>
+
+  <rect x="540" y="126" width="102" height="56" class="b-box"/>
+  <text x="591" y="149" text-anchor="middle" class="txt-b">Bits [11:8]</text>
+  <text x="591" y="167" text-anchor="middle" class="txt-s">last_key[3:0]</text>
+
+  <rect x="642" y="126" width="66" height="56" class="w-box"/>
+  <text x="675" y="149" text-anchor="middle" class="txt-b">[7:6]</text>
+  <text x="675" y="167" text-anchor="middle" class="txt-s">2'b00</text>
+
+  <rect x="708" y="126" width="92" height="56" class="p-box"/>
+  <text x="754" y="149" text-anchor="middle" class="txt-b">Bit [5]</text>
+  <text x="754" y="167" text-anchor="middle" class="txt-s">dht_toggle</text>
+
+  <rect x="800" y="126" width="76" height="56" class="g-box"/>
+  <text x="838" y="149" text-anchor="middle" class="txt-b">Bit [4]</text>
+  <text x="838" y="167" text-anchor="middle" class="txt-s">dht_ok</text>
+
+  <rect x="876" y="126" width="92" height="56" class="y-box"/>
+  <text x="922" y="149" text-anchor="middle" class="txt-b">Bit [3]</text>
+  <text x="922" y="167" text-anchor="middle" class="txt-s">remote_req</text>
+
+  <rect x="968" y="126" width="86" height="56" class="y-box"/>
+  <text x="1011" y="149" text-anchor="middle" class="txt-b">Bits [2:0]</text>
+  <text x="1011" y="167" text-anchor="middle" class="txt-s">state[2:0]</text>
+
+  <!-- ==================== 2. REGISTRO PS -> PL (AXI GPIO 1) ==================== -->
+  <rect x="24" y="216" width="1052" height="118" rx="6" class="cont"/>
+  <text x="44" y="238" class="txt-b">2. Bus de entrada desde el procesador ARM (PS -&gt; PL : AXI GPIO 1 de 32 bits)</text>
+
+  <rect x="44" y="256" width="186" height="56" rx="4" class="w-box"/>
+  <text x="137" y="280" text-anchor="middle" class="txt-b">from_ps[31:0]</text>
+  <text x="137" y="297" text-anchor="middle" class="txt-s">(Escrito por el ARM)</text>
+
+  <line x1="230" y1="284" x2="268" y2="284" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="268" y="256" width="90" height="56" class="w-box"/>
+  <text x="313" y="280" text-anchor="middle" class="txt-b">[31:30]</text>
+  <text x="313" y="297" text-anchor="middle" class="txt-s">(Sin uso)</text>
+
+  <rect x="358" y="256" width="236" height="56" class="b-box"/>
+  <text x="476" y="280" text-anchor="middle" class="txt-b">Bits [29:16] : disp_value[13:0]</text>
+  <text x="476" y="297" text-anchor="middle" class="txt-s">Valor para display TM1637 (0-9999)</text>
+
+  <rect x="594" y="256" width="100" height="56" class="w-box"/>
+  <text x="644" y="280" text-anchor="middle" class="txt-b">[15:9]</text>
+  <text x="644" y="297" text-anchor="middle" class="txt-s">(Sin uso)</text>
+
+  <rect x="694" y="256" width="156" height="56" class="g-box"/>
+  <text x="772" y="280" text-anchor="middle" class="txt-b">Bit [8] : remote_sent</text>
+  <text x="772" y="297" text-anchor="middle" class="txt-s">Confirmacion ESP32</text>
+
+  <rect x="850" y="256" width="204" height="56" class="y-box"/>
+  <text x="952" y="280" text-anchor="middle" class="txt-b">Bits [7:0] : pct_lie[7:0]</text>
+  <text x="952" y="297" text-anchor="middle" class="txt-s">% del LIE compensado (0-255)</text>
+
+  <!-- ==================== 3. LOGICA INTERNA DE GAS_ALARM_PL.V ==================== -->
+  <!-- Subcontenedor izquierdo: Toggles -->
+  <rect x="24" y="352" width="512" height="126" rx="6" class="cont"/>
+  <text x="44" y="376" class="txt-b">3. Logica de registros toggle en gas_alarm_pl.v</text>
+
+  <rect x="44" y="394" width="214" height="62" rx="6" class="b-box"/>
+  <text x="151" y="419" text-anchor="middle" class="txt-b">Pulso interno (1 ciclo = 10 ns)</text>
+  <text x="151" y="437" text-anchor="middle" class="txt-s">key_valid, code_err o dht_new</text>
+
+  <line x1="258" y1="425" x2="298" y2="425" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="298" y="394" width="218" height="62" rx="6" class="p-box"/>
+  <text x="407" y="419" text-anchor="middle" class="txt-b">Invierte bit (always @posedge)</text>
+  <text x="407" y="437" text-anchor="middle" class="txt-s">toggle &lt;= ~toggle</text>
+
+  <!-- Subcontenedor derecho: IOBUF -->
+  <rect x="564" y="352" width="512" height="126" rx="6" class="cont"/>
+  <text x="584" y="376" class="txt-b">4. Buffers tri-estado IOBUF (dht_data y tm_dio)</text>
+
+  <rect x="584" y="394" width="214" height="62" rx="6" class="y-box"/>
+  <text x="691" y="419" text-anchor="middle" class="txt-b">Primitiva IOBUF (Xilinx)</text>
+  <text x="691" y="437" text-anchor="middle" class="txt-s">Entrada I = 1'b0, Control T = ~oe</text>
+
+  <line x1="798" y1="425" x2="838" y2="425" class="line" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <rect x="838" y="394" width="218" height="62" rx="6" class="g-box"/>
+  <text x="947" y="419" text-anchor="middle" class="txt-b">Colector abierto (Pin fisico)</text>
+  <text x="947" y="437" text-anchor="middle" class="txt-s">oe=1: baja a 0 | oe=0: pull-up a 1</text>
+</svg>

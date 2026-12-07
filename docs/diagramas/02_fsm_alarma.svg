@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 540" width="1060" height="540">
+  <defs>
+    <style>
+      .bg-canvas { fill: #ffffff; }
+      .txt-b { font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; fill: #000000; }
+      .txt-s { font-family: Arial, Helvetica, sans-serif; font-size: 11px; fill: #222222; }
+      .lbl { font-family: Arial, Helvetica, sans-serif; font-size: 11px; fill: #000000; }
+      .lbl-bg { fill: #ffffff; stroke: none; }
+      .st-g { fill: #d5e8d4; stroke: #82b366; stroke-width: 1.5; }
+      .st-y { fill: #fff2cc; stroke: #d6b656; stroke-width: 1.5; }
+      .st-o { fill: #ffe6cc; stroke: #d79b00; stroke-width: 1.5; }
+      .st-b { fill: #dae8fc; stroke: #6c8ebf; stroke-width: 1.5; }
+      .st-r { fill: #f8cecc; stroke: #b85450; stroke-width: 1.5; }
+      .st-w { fill: #f5f5f5; stroke: #666666; stroke-width: 1.5; }
+      .line { fill: none; stroke: #000000; stroke-width: 1.2; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1060" height="540" class="bg-canvas"/>
+
+  <circle cx="62" cy="115" r="5" fill="#000000"/>
+  <line x1="67" y1="115" x2="128" y2="115" class="line" marker-end="url(#arrow)"/>
+  <text x="94" y="105" text-anchor="middle" class="lbl">Reset</text>
+
+  <ellipse cx="215" cy="115" rx="85" ry="48" class="st-g"/>
+  <text x="215" y="108" text-anchor="middle" class="txt-b">0: NORMAL</text>
+  <text x="215" y="126" text-anchor="middle" class="txt-s">LED verde = 1</text>
+
+  <ellipse cx="530" cy="115" rx="88" ry="48" class="st-y"/>
+  <text x="530" y="108" text-anchor="middle" class="txt-b">1: PRE</text>
+  <text x="530" y="126" text-anchor="middle" class="txt-s">Ambar parpadeo</text>
+
+  <ellipse cx="855" cy="115" rx="92" ry="48" class="st-o"/>
+  <text x="855" y="108" text-anchor="middle" class="txt-b">2: LOCAL</text>
+  <text x="855" y="126" text-anchor="middle" class="txt-s">Ambar + Buzzer 2Hz</text>
+
+  <ellipse cx="215" cy="405" rx="88" ry="48" class="st-w"/>
+  <text x="215" y="398" text-anchor="middle" class="txt-b">5: ESPERA</text>
+  <text x="215" y="416" text-anchor="middle" class="txt-s">Ambar parpadeo</text>
+
+  <ellipse cx="530" cy="405" rx="95" ry="50" class="st-r"/>
+  <text x="530" y="396" text-anchor="middle" class="txt-b">4: ESCALADO</text>
+  <text x="530" y="413" text-anchor="middle" class="txt-s">LED rojo + Buzzer</text>
+  <text x="530" y="428" text-anchor="middle" class="txt-s">remote_req = 1</text>
+
+  <ellipse cx="855" cy="405" rx="92" ry="48" class="st-b"/>
+  <text x="855" y="398" text-anchor="middle" class="txt-b">3: ATENDIDO</text>
+  <text x="855" y="416" text-anchor="middle" class="txt-s">Ambar fijo (silencio)</text>
+
+  <line x1="298" y1="100" x2="442" y2="100" class="line" marker-end="url(#arrow)"/>
+  <text x="370" y="92" text-anchor="middle" class="lbl">gas &gt;= 10%</text>
+
+  <line x1="442" y1="130" x2="298" y2="130" class="line" marker-end="url(#arrow)"/>
+  <text x="370" y="146" text-anchor="middle" class="lbl">gas &lt; 10% (&lt; 5 s)</text>
+
+  <line x1="618" y1="115" x2="763" y2="115" class="line" marker-end="url(#arrow)"/>
+  <text x="690" y="106" text-anchor="middle" class="lbl">t &gt;= 5 s</text>
+
+  <line x1="860" y1="163" x2="860" y2="357" class="line" marker-end="url(#arrow)"/>
+  <text x="828" y="253" text-anchor="middle" class="lbl">1234#</text>
+  <text x="828" y="267" text-anchor="middle" class="lbl">+ BTN0</text>
+
+  <line x1="910" y1="357" x2="910" y2="163" class="line" marker-end="url(#arrow)"/>
+  <text x="945" y="263" text-anchor="middle" class="lbl">t &gt;= 30 s</text>
+
+  <polyline points="795,152 795,310 585,310 585,358" class="line" marker-end="url(#arrow)"/>
+  <text x="690" y="302" text-anchor="middle" class="lbl">gas &gt;= 20% o t &gt;= 60 s</text>
+
+  <line x1="763" y1="405" x2="625" y2="405" class="line" marker-end="url(#arrow)"/>
+  <text x="694" y="396" text-anchor="middle" class="lbl">gas &gt;= 20%</text>
+
+  <line x1="435" y1="405" x2="303" y2="405" class="line" marker-end="url(#arrow)"/>
+  <text x="369" y="396" text-anchor="middle" class="lbl">gas &lt; 8%</text>
+
+  <polyline points="775,142 775,244 265,244 265,360" class="line" marker-end="url(#arrow)"/>
+  <text x="510" y="236" text-anchor="middle" class="lbl">gas &lt; 8%</text>
+
+  <polyline points="855,453 855,498 215,498 215,453" class="line" marker-end="url(#arrow)"/>
+  <text x="535" y="490" text-anchor="middle" class="lbl">gas &lt; 8%</text>
+
+  <line x1="195" y1="357" x2="195" y2="163" class="line" marker-end="url(#arrow)"/>
+  <text x="142" y="263" text-anchor="middle" class="lbl">1234# (code_ok)</text>
+
+  <polyline points="242,359 242,200 530,200 530,163" class="line" marker-end="url(#arrow)"/>
+  <text x="385" y="192" text-anchor="middle" class="lbl">gas &gt;= 10%</text>
+</svg>

@@ -1,0 +1,37 @@
+[*]
+[*] keypad_simple.gtkw - vista de GTKWave para tb_keypad_simple.v
+[*] Uso: gtkwave keypad_simple.vcd keypad_simple.gtkw
+[*]
+[dumpfile] "keypad_simple.vcd"
+[timestart] 0
+[size] 1400 700
+[signals_width] 230
+[sst_expanded] 0
+[sst_vpaned_height] 200
+@200
+-Teclado fisico
+@28
+tb_keypad_simple.contacto
+tb_keypad_simple.fila[3:0]
+tb_keypad_simple.columna[3:0]
+@200
+-Escaner (keypad_scanner)
+@24
+tb_keypad_simple.fila_activa[1:0]
+@28
+tb_keypad_simple.foto_barrido[15:0]
+tb_keypad_simple.barrido_previo[15:0]
+@24
+tb_keypad_simple.barridos_igual[7:0]
+@28
+tb_keypad_simple.tecla_estable[15:0]
+@200
+-Salida
+@22
+tb_keypad_simple.key_code[3:0]
+@28
+tb_keypad_simple.key_valid
+@820
+tb_keypad_simple.tecla_detectada[7:0]
+[pattern_trace] 1
+[pattern_trace] 0

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 490" width="1120" height="490">
+  <defs>
+    <style>
+      .bg-canvas { fill: #ffffff; }
+      .txt-b { font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: bold; fill: #000000; }
+      .txt-s { font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; fill: #333333; }
+      .lbl { font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; fill: #000000; }
+      .cont { fill: #f5f5f5; stroke: #666666; stroke-width: 1.2; stroke-dasharray: 6,4; }
+      .w-box { fill: #ffffff; stroke: #000000; stroke-width: 1.1; }
+      .b-box { fill: #dae8fc; stroke: #6c8ebf; stroke-width: 1.2; }
+      .g-box { fill: #d5e8d4; stroke: #82b366; stroke-width: 1.2; }
+      .y-box { fill: #fff2cc; stroke: #d6b656; stroke-width: 1.2; }
+      .p-box { fill: #e1d5e7; stroke: #9673a6; stroke-width: 1.2; }
+      .r-box { fill: #f8cecc; stroke: #b85450; stroke-width: 1.2; }
+      .line { fill: none; stroke: #000000; stroke-width: 1.15; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#000000"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="490" class="bg-canvas"/>
+
+  <!-- ==================== 1. SOFTWARE EN VITIS (ARM PS) ==================== -->
+  <rect x="24" y="18" width="1072" height="290" rx="6" class="cont"/>
+  <text x="44" y="42" class="txt-b">1. Firmware del Procesador ARM en Vitis (main_final.c)</text>
+
+  <!-- Fila 1: Inicializacion -->
+  <rect x="44" y="58" width="230" height="58" rx="6" class="w-box"/>
+  <text x="159" y="82" text-anchor="middle" class="txt-b">1. Inicio y XADC</text>
+  <text x="159" y="99" text-anchor="middle" class="txt-s">REG_FROM_PS = 0 · xadc_unipolar()</text>
+
+  <line x1="274" y1="87" x2="320" y2="87" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="320" y="58" width="246" height="58" rx="6" class="y-box"/>
+  <text x="443" y="82" text-anchor="middle" class="txt-b">2. Calentamiento MQ-6</text>
+  <text x="443" y="99" text-anchor="middle" class="txt-s">Espera 60 s para estabilizar sensor</text>
+
+  <line x1="566" y1="87" x2="612" y2="87" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="612" y="58" width="276" height="58" rx="6" class="b-box"/>
+  <text x="750" y="82" text-anchor="middle" class="txt-b">3. Referencia R0 (aire limpio)</text>
+  <text x="750" y="99" text-anchor="middle" class="txt-s">Usa R0 = 3606 ohm (o calibra 60 s si R0=0)</text>
+
+  <!-- Baja al lazo principal -->
+  <polyline points="888,87 980,87 980,136 168,136 168,158" class="line" marker-end="url(#arrow)"/>
+  <text x="980" y="130" text-anchor="end" class="lbl">Entra al while(1)</text>
+
+  <!-- Fila 2: Lazo principal cada 100 ms -->
+  <rect x="44" y="158" width="248" height="82" rx="6" class="b-box"/>
+  <text x="168" y="180" text-anchor="middle" class="txt-b">A. Medicion de Gas (cada 1 s)</text>
+  <text x="168" y="197" text-anchor="middle" class="txt-s">Lee XADC (16 muestras) y DHT22</text>
+  <text x="168" y="213" text-anchor="middle" class="txt-s">V_RL -&gt; Rs -&gt; ratio/f(T,HR)</text>
+  <text x="168" y="229" text-anchor="middle" class="txt-s">Calcula ppm (display) y % LIE</text>
+
+  <line x1="292" y1="199" x2="328" y2="199" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="328" y="158" width="248" height="82" rx="6" class="y-box"/>
+  <text x="452" y="180" text-anchor="middle" class="txt-b">B. Handshake Remoto</text>
+  <text x="452" y="197" text-anchor="middle" class="txt-s">Si remote_req=1: envia ALERTA,&lt;pct&gt;</text>
+  <text x="452" y="213" text-anchor="middle" class="txt-s">Si ESP32 responde OK: remote_sent=1</text>
+  <text x="452" y="229" text-anchor="middle" class="txt-s">(Reintento en 15 s si falla / 10 s)</text>
+
+  <line x1="576" y1="199" x2="612" y2="199" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="612" y="158" width="212" height="82" rx="6" class="g-box"/>
+  <text x="718" y="182" text-anchor="middle" class="txt-b">C. Escribe a la FPGA</text>
+  <text x="718" y="200" text-anchor="middle" class="txt-s">Actualiza REG_FROM_PS:</text>
+  <text x="718" y="217" text-anchor="middle" class="txt-s">{disp_value, remote_sent, pct}</text>
+
+  <line x1="824" y1="199" x2="860" y2="199" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="860" y="158" width="216" height="82" rx="6" class="p-box"/>
+  <text x="968" y="180" text-anchor="middle" class="txt-b">D. Eventos y Consola</text>
+  <text x="968" y="197" text-anchor="middle" class="txt-s">Compara state y toggles (key/err)</text>
+  <text x="968" y="213" text-anchor="middle" class="txt-s">Al volver a NORMAL tras alerta:</text>
+  <text x="968" y="229" text-anchor="middle" class="txt-s">envia RESTABLECIDO al ESP32</text>
+
+  <!-- Retorno del while(1) -->
+  <polyline points="968,240 968,284 168,284 168,240" class="line" marker-end="url(#arrow)"/>
+  <text x="568" y="276" text-anchor="middle" class="lbl">usleep(100 ms) — siguiente iteracion del lazo principal</text>
+
+  <!-- ==================== 2. FIRMWARE DEL ESP32 ==================== -->
+  <rect x="24" y="330" width="1072" height="142" rx="6" class="cont"/>
+  <text x="44" y="354" class="txt-b">2. Puente IoT en el ESP32 (esp32_gas_alarm.ino)</text>
+
+  <rect x="44" y="376" width="214" height="72" rx="6" class="w-box"/>
+  <text x="151" y="402" text-anchor="middle" class="txt-b">1. Conexion Wi-Fi</text>
+  <text x="151" y="420" text-anchor="middle" class="txt-s">Conecta a red Wi-Fi</text>
+  <text x="151" y="435" text-anchor="middle" class="txt-s">(Revisa y reconecta cada 30 s)</text>
+
+  <line x1="258" y1="412" x2="298" y2="412" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="298" y="376" width="234" height="72" rx="6" class="b-box"/>
+  <text x="415" y="402" text-anchor="middle" class="txt-b">2. Lee UART2 (115200)</text>
+  <text x="415" y="420" text-anchor="middle" class="txt-s">Recibe lineas desde Zybo:</text>
+  <text x="415" y="435" text-anchor="middle" class="txt-s">"ALERTA,&lt;pct&gt;" o "RESTABLECIDO"</text>
+
+  <line x1="532" y1="412" x2="572" y2="412" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="572" y="376" width="246" height="72" rx="6" class="r-box"/>
+  <text x="695" y="402" text-anchor="middle" class="txt-b">3. Envia HTTPS POST a ntfy.sh</text>
+  <text x="695" y="420" text-anchor="middle" class="txt-s">Publica notificacion push al celular</text>
+  <text x="695" y="435" text-anchor="middle" class="txt-s">(Prioridad urgent / default)</text>
+
+  <line x1="818" y1="412" x2="858" y2="412" class="line" marker-end="url(#arrow)"/>
+
+  <rect x="858" y="376" width="218" height="72" rx="6" class="g-box"/>
+  <text x="967" y="402" text-anchor="middle" class="txt-b">4. Responde a la Zybo</text>
+  <text x="967" y="420" text-anchor="middle" class="txt-s">HTTP 200 -&gt; envia "OK
+"</text>
+  <text x="967" y="435" text-anchor="middle" class="txt-s">Si falla -&gt; envia "ERR
+"</text>
+</svg>
